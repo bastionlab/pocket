@@ -271,13 +271,13 @@ const promoPieces = computed(() => ['q', 'r', 'b', 'n'].map(x => (me.value === '
 <style scoped>
 .ch { width: 100%; }
 .ch-board {
-  position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; box-sizing: border-box;
+  position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; box-sizing: border-box;
   border: 2px solid color-mix(in srgb, var(--text) 78%, transparent); border-radius: var(--radius-sm); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .ch-load { background: var(--panel-2); }
 .ch-fail { display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
 .ch-sq {
-  position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 0; font: inherit; color: var(--text); cursor: pointer;
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; font: inherit; color: var(--text); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .ch-sq.lt { background: color-mix(in srgb, var(--text) 16%, var(--panel)); }
