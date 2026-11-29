@@ -518,7 +518,7 @@
       "crossword-mini": "Fill the 5x5 grid from the clues. Tap a square to select it, tap again to switch between across and down. A word is judged as soon as it is full: a right word locks, a wrong one is cleared again. Hints cost coins and lock a letter.",
       "crossword": "Fill the 7x7 grid from the clues. Tap a square to select it, tap again to switch between across and down. A word is judged as soon as it is full: a right word locks, a wrong one is cleared again. Easy has more blocks and shorter words, hard has long ones. Hints cost coins and lock a letter.",
       "word-trail": "Trace words on the letter tiles: drag across neighbouring tiles (diagonals count, no tile twice in a word), or tap them one by one and press Enter. A word that is an answer of the crossword fills in. Tiles can be reused for other words. A hint places one word and shows its path.",
-      "chess": "Play the best move for the side at the bottom of the board. The opponent moves first, then you play, they answer, and so on until the puzzle is solved; any move that gives checkmate counts. Tap a piece, then a highlighted square (on a computer you can also drag). A wrong move is shown for a moment, taken back and counted as a mistake. A hint shows which piece to move. Three puzzles per day and level. Puzzles from the Lichess database (CC0)."
+      "chess": "Play the best move for the side at the bottom of the board. The opponent moves first, then you play, they answer, and so on until the puzzle is solved; any move that gives checkmate counts. Tap a piece, then a highlighted square, or drag it. A wrong move is shown for a moment, taken back and counted as a mistake. A hint shows which piece to move. Three puzzles per day and level. Puzzles from the Lichess database (CC0). Pieces: cburnett set by Colin M.L. Burnett (GPLv2+), as used by Lichess."
     },
     "mm": {
       "colours": {
@@ -913,7 +913,21 @@
         "k": "king"
       },
       "sumClean": "All three solved, no mistakes.",
-      "sumMiss": "All three solved. Mistakes: {m}, hints: {h}"
+      "sumMiss": "All three solved. Mistakes: {m}, hints: {h}",
+      "toMove": "{c} to move",
+      "best": "Best move!",
+      "keepGoing": "Correct, keep going",
+      "tryAgain": "Not the move, try again",
+      "next": "Next puzzle",
+      "shown": "Solution shown",
+      "solution": "Show solution",
+      "sure": "Tap again to confirm",
+      "showing": "Playing the solution...",
+      "flip": "Flip board",
+      "soundOn": "Sound on",
+      "soundOff": "Sound off",
+      "theme": "Board theme",
+      "sumShown": "Solution shown in {n} puzzle(s): counts as failed."
     }
   }
 }
