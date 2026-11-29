@@ -31,6 +31,10 @@ const LANG_DEFS: LangDef[] = [
   { id: 'ru', name: 'Russian', native: 'Русский', tts: 'ru', course: 'pack', decks: [
     { id: 'ru-alpha', kind: 'alpha' }, { id: 'ru-vocab', kind: 'vocab', plain: true }, ...(hasGrammar('ru') ? [{ id: 'ru-grammar', kind: 'grammar' as const }] : []),
   ] },
+  // French: a pack course in the Latin script, so no alphabet deck; fr-vocab nouns carry their article in `fr`
+  { id: 'fr', name: 'French', native: 'Français', tts: 'fr', course: 'pack', decks: [
+    { id: 'fr-vocab', kind: 'vocab', plain: true }, ...(hasGrammar('fr') ? [{ id: 'fr-grammar', kind: 'grammar' as const }] : []),
+  ] },
 ]
 const isPlain = (def: DeckDef) => def.kind === 'kana' || def.kind === 'kanji' || def.kind === 'alpha' || !!def.plain
 const defOf = new Map<string, { lang: LangDef, def: DeckDef }>()
@@ -53,7 +57,7 @@ const BY = new Map<string, Map<string, any>>()
 async function loadItems(deck: string): Promise<any[]> {
   if (ITEMS.has(deck)) return ITEMS.get(deck)!
   const { lang, def } = defOf.get(deck)!
-  const face = (x: any) => x.hy ?? x.ru
+  const face = (x: any) => x.hy ?? x.ru ?? x.fr // the display field of a pack-course file
   let items: any[] = []
   if (def.kind === 'kana') items = lang.id === 'ja' ? (await file('kanji')).filter((x: Kanji) => x.n >= 6) : []
   else if (def.kind === 'kanji') items = lang.id === 'ja' ? (await file('kanji')).filter((x: Kanji) => x.n <= 5) : []
@@ -114,7 +118,7 @@ const DEFAULTS: Record<DeckKind, DeckSettings> = {
   vocab: { newPerDay: 15, furigana: 'after', production: true },
   grammar: { newPerDay: 2 },
 }
-const DECK_DEFAULTS: Record<string, Partial<DeckSettings>> = { 'hy-vocab': { newPerDay: 10 }, 'ru-vocab': { newPerDay: 10 } }
+const DECK_DEFAULTS: Record<string, Partial<DeckSettings>> = { 'hy-vocab': { newPerDay: 10 }, 'ru-vocab': { newPerDay: 10 }, 'fr-vocab': { newPerDay: 10 } }
 
 async function getSettings(deck: string): Promise<DeckSettings> {
   const kind = deckOrThrow(deck).def.kind
@@ -154,6 +158,7 @@ export const PACK_INFO: Record<string, { bytes: number, size: string }> = {
   ja: { bytes: 1_252_000, size: 'about 1.3 MB' },
   ru: { bytes: 291_000, size: 'about 0.3 MB' },
   hy: { bytes: 235_000, size: 'about 0.2 MB' },
+  fr: { bytes: 224_700, size: 'about 0.2 MB' },
 }
 const packFiles = (id: string) => fileNames.filter(f => f.startsWith(`${id}-`) || (id === 'ja' && f === 'kanji'))
 /** fetch every data chunk of a language one by one (the service worker keeps them for offline), then mark the pack as downloaded */

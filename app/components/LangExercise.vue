@@ -5,7 +5,7 @@ const props = withDefaults(defineProps<{ ex: Exercise, lang?: string }>(), { lan
 const emit = defineEmits<{ done: [boolean] }>()
 
 // Russian answers: stress marks (U+0301) don't count and ё = е
-const norm = (s: string) => s.normalize('NFKC').replace(/[\s。、．，.,!?！？「」։՝՞՜՛\u0301]/g, '').toLowerCase().replace(/ё/g, 'е')
+const norm = (s: string) => s.normalize('NFKC').replace(/[\s。、．，.,!?！？「」։՝՞՜՛\u0301]/g, '').replace(/[’‘`]/g, "'").toLowerCase().replace(/ё/g, 'е')
 const answered = ref(false)
 const right = ref(false)
 const text = ref('')

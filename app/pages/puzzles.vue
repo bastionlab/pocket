@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DEFAULT_LEVEL, KINDS, PUZZLE_GAMES, gameKey, gameMeta, isDay, isSeed, randomDay, randomSeed, shiftDay, type Kind } from '../utils/puzzles/registry'
 import { confetti, pulse } from '../utils/puzzles/fx'
+import { kv } from '../local/store'
 
 useHead({ title: 'Puzzles · Bastion' })
 /**
@@ -85,14 +86,38 @@ watch(coins, chipTo)
 onBeforeUnmount(() => cancelAnimationFrame(chipRaf))
 
 // --- the home grid ---
-const total = computed(() => overview.value?.games.length ?? PUZZLE_GAMES.length)
+// games hidden on this device (kv key `puzzles:hidden`, in the /backup export; hidden ids are stored, so new games show up by default)
+const hiddenIds = ref<string[]>([])
+onMounted(async () => { hiddenIds.value = (await kv.get<string[]>('puzzles:hidden')) ?? [] })
+const hid = { set: (v: string[]) => { hiddenIds.value = v; kv.set('puzzles:hidden', [...v]) } }
+const hiddenSet = computed(() => new Set(hiddenIds.value))
+const isHidden = (id: string) => hiddenSet.value.has(id)
 const games = computed(() => overview.value?.games ?? [])
-const doneToday = computed(() => games.value.filter(x => x.today).length)
+const visible = computed(() => games.value.filter(x => !isHidden(x.id)))
+const hiddenCount = computed(() => games.value.length - visible.value.length)
+const total = computed(() => (overview.value ? visible.value.length : PUZZLE_GAMES.length))
+const doneToday = computed(() => visible.value.filter(x => x.today).length)
 const bestOverall = computed(() => Math.max(0, ...games.value.map(x => x.best)))
+const editing = ref(false) // "Choose games": every card gets a show / hide toggle
+const q = ref('')
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const needle = computed(() => fold(q.value.trim()))
+// the grid: editing = every game, searching = every game that matches (hidden ones dimmed), else the visible ones
+const listed = computed(() => {
+  if (needle.value) return games.value.filter(x => fold(`${x.name} ${t(`puzzles.kinds.${x.kind}`)} ${x.kind}`).includes(needle.value))
+  return editing.value ? games.value : visible.value
+})
 const sections = computed(() => KINDS.map((k) => {
-  const list = games.value.filter(x => x.kind === k)
-  return { kind: k, list, done: list.filter(x => x.today).length }
+  const list = listed.value.filter(x => x.kind === k)
+  return { kind: k, list, done: list.filter(x => x.today && !isHidden(x.id)).length, count: list.filter(x => !isHidden(x.id)).length }
 }).filter(s => s.list.length))
+function setHidden(ids: string[], hide: boolean) {
+  const cur = new Set(hiddenIds.value)
+  for (const id of ids) { if (hide) cur.add(id); else cur.delete(id) }
+  hid.set([...cur])
+}
+const toggleHidden = (id: string) => setHidden([id], !isHidden(id))
+function showHidden() { q.value = ''; editing.value = true }
 // games with a started, unfinished board for today (localStorage: read on the client, refreshed when the grid is shown)
 const started = ref<Set<string>>(new Set())
 function readStarted() {
@@ -119,7 +144,7 @@ const comps: Record<string, any> = {
   'nonogram': resolveComponent('PuzzlesNonogram'), 'lights-out': resolveComponent('PuzzlesLightsOut'), 'mastermind': resolveComponent('PuzzlesMastermind'),
   'higher-lower': resolveComponent('PuzzlesHigherLower'), 'math-24': resolveComponent('PuzzlesMath24'), 'sliding-3x3': resolveComponent('PuzzlesSliding'),
   'takuzu': resolveComponent('PuzzlesTakuzu'), 'memory-match': resolveComponent('PuzzlesMemoryMatch'),
-  'bridges': resolveComponent('PuzzlesBridges'), 'queens': resolveComponent('PuzzlesQueens'),
+  'bridges': resolveComponent('PuzzlesBridges'), 'queens': resolveComponent('PuzzlesQueens'), 'chess': resolveComponent('PuzzlesChess'),
   'country-wordle': resolveComponent('PuzzlesCountryWordle'),
   'flaggle': resolveComponent('PuzzlesFlaggle'), 'capital-quiz': resolveComponent('PuzzlesCapitalQuiz'), 'outline-guess': resolveComponent('PuzzlesOutlineGuess'),
   'shape-guess': resolveComponent('PuzzlesShapeGuess'),
@@ -130,7 +155,7 @@ const res = ref<PuzzleResult | null>(null)
 const playable = ref(true)
 const replay = ref(false) // "Play again" was pressed: the saved result is old news until the new round ends
 const nonce = ref(0) // remounts the game
-let startedAt = 0
+let _startedAt = 0
 // when the current board was (re)mounted: a sync watcher fires before the render, so a game that is restored from a
 // saved finish (it emits on mount) is told apart from one that was just played, also on level / day switches
 let mountedAt = Date.now()
@@ -157,7 +182,7 @@ function prepare() {
   cancelPop()
   res.value = null
   replay.value = false
-  startedAt = Date.now()
+  _startedAt = Date.now()
   playable.value = !serverRes.value || hasPuzzleState(gk.value, day.value)
   if (!playable.value) openPopup()
 }
@@ -204,7 +229,7 @@ function playAgain() {
   res.value = null
   replay.value = true
   playable.value = true
-  startedAt = Date.now()
+  _startedAt = Date.now()
   nonce.value++
   scrollTo(0, 0)
 }
@@ -212,7 +237,10 @@ function playAgain() {
 function go(q: Record<string, string | undefined>) { cancelPop(); router.push({ path: '/puzzles', query: q }); scrollTo(0, 0) }
 const goDay = (d: string) => go({ g: g.value, day: d === today.value ? undefined : d })
 const goRandom = (id = g.value) => go({ g: id, r: randomSeed() })
-const randomGame = () => goRandom(PUZZLE_GAMES[Math.floor(Math.random() * PUZZLE_GAMES.length)]!.id)
+const randomGame = () => {
+  const pool = visible.value.length ? visible.value : PUZZLE_GAMES // hidden games are not picked
+  goRandom(pool[Math.floor(Math.random() * pool.length)]!.id)
+}
 
 // --- random mode bookkeeping (localStorage only): the seeds played lately (older ones are pruned along with their saved
 // boards: keys `puzzles:<game key>:r-<seed>[:started]`) and per game how many random puzzles were played / solved ---
@@ -249,14 +277,14 @@ const daySub = computed(() => (day.value === today.value ? t('puzzles.day.today'
 const nextGame = computed(() => {
   const gs = games.value
   const k = gs.findIndex(x => x.id === g.value)
-  for (let n = 1; n < gs.length; n++) { const x = gs[(k + n) % gs.length]!; if (!x.today) return x }
+  for (let n = 1; n < gs.length; n++) { const x = gs[(k + n) % gs.length]!; if (!x.today && !isHidden(x.id)) return x }
   return null
 })
 
 // a few more games for the side column (PC): the unplayed ones after this one first
 const more = computed(() => {
   const gs = games.value, k = gs.findIndex(x => x.id === g.value)
-  const rest = gs.map((_, n) => gs[(k + 1 + n) % gs.length]!).filter(x => x.id !== g.value)
+  const rest = gs.map((_, n) => gs[(k + 1 + n) % gs.length]!).filter(x => x.id !== g.value && !isHidden(x.id))
   return [...rest.filter(x => !x.today), ...rest.filter(x => x.today)].slice(0, 5)
 })
 
@@ -323,17 +351,38 @@ onMounted(async () => {
             <span ref="chip" class="pz-coins" role="status" :aria-label="t('puzzles.coins.label', { n: coins })"><Icon name="hand-coins" :size="16" /><b class="num">{{ chipCoins }}</b></span>
           </div>
           <div class="pz-strip" :style="{ '--n': total }" role="img" :aria-label="t('puzzles.progress', { n: doneToday, total })">
-            <i v-for="x in games" :key="x.id" :class="state(x)" />
+            <i v-for="x in visible" :key="x.id" :class="state(x)" />
           </div>
           <div class="pz-pact">
             <button class="btn sm pz-rg" @click="randomGame"><Icon name="refresh-cw" :size="15" />{{ t('puzzles.random.game') }}</button>
             <span v-if="bestOverall" class="pill accent"><Icon name="flame" :size="12" />{{ t('puzzles.bestStreak', { n: bestOverall }) }}</span>
           </div>
         </section>
+        <div class="pz-find">
+          <input v-model="q" type="search" class="pz-q" autocomplete="off" enterkeyhint="search" :placeholder="t('puzzles.find.search')" :aria-label="t('puzzles.find.search')">
+          <button type="button" class="btn sm" :class="{ primary: editing }" :aria-pressed="editing" @click="editing = !editing">{{ editing ? t('puzzles.find.done') : t('puzzles.find.edit') }}</button>
+        </div>
+        <p v-if="editing" class="pz-note small muted">{{ t('puzzles.find.editHint') }}</p>
+        <p v-else-if="hiddenCount" class="pz-note small"><button type="button" class="lnk" @click="showHidden">{{ t('puzzles.find.hidden', { n: hiddenCount }) }}</button></p>
+        <p v-if="!sections.length" class="muted pz-none">{{ t('puzzles.find.none') }}</p>
         <section v-for="s in sections" :key="s.kind" class="pz-sect">
-          <h2 class="sec pz-sh">{{ t(`puzzles.kinds.${s.kind}`) }}<span class="faint small">{{ t('puzzles.sectionDone', { n: s.done, total: s.list.length }) }}</span></h2>
+          <h2 class="sec pz-sh">
+            {{ t(`puzzles.kinds.${s.kind}`) }}<span class="faint small">{{ t('puzzles.sectionDone', { n: s.done, total: s.count }) }}</span>
+            <span v-if="editing && !needle" class="pz-all">
+              <button type="button" class="lnk small" :disabled="s.count === s.list.length" @click="setHidden(s.list.map(x => x.id), false)">{{ t('puzzles.find.showAll') }}</button>
+              <button type="button" class="lnk small" :disabled="s.count === 0" @click="setHidden(s.list.map(x => x.id), true)">{{ t('puzzles.find.hideAll') }}</button>
+            </span>
+          </h2>
           <div class="pz-cards">
-            <NuxtLink v-for="x in s.list" :key="x.id" :to="{ path: '/puzzles', query: { g: x.id } }" class="pz-card">
+            <button v-for="x in editing ? s.list : []" :key="`e${x.id}`" type="button" class="pz-card edit" :class="{ off: isHidden(x.id) }" :aria-pressed="!isHidden(x.id)" :aria-label="`${x.name}: ${isHidden(x.id) ? t('puzzles.find.hiddenState') : t('puzzles.find.shownState')}`" @click="toggleHidden(x.id)">
+              <span class="pz-ic"><Icon :name="gameMeta(x.id)!.icon" :size="20" /></span>
+              <span class="pz-ct">
+                <b>{{ x.name }}</b>
+                <span class="muted small">{{ hintOf(x.id) }}</span>
+              </span>
+              <span class="pz-eye" :class="{ on: !isHidden(x.id) }"><Icon :name="isHidden(x.id) ? 'eye-off' : 'eye'" :size="18" /></span>
+            </button>
+            <NuxtLink v-for="x in editing ? [] : s.list" :key="x.id" :to="{ path: '/puzzles', query: { g: x.id } }" class="pz-card" :class="{ off: isHidden(x.id) }">
               <span class="pz-ic" :class="state(x)"><Icon :name="gameMeta(x.id)!.icon" :size="20" /></span>
               <span class="pz-ct">
                 <b>{{ x.name }}</b>
@@ -470,6 +519,20 @@ onMounted(async () => {
 .pz-coins b { min-width: 2ch; font-size: 14px; font-weight: 700; color: var(--text); text-align: right; }
 .pz-head .pz-coins { margin-left: auto; }
 .pz-sh { margin: 18px 0 8px; }
+.pz-find { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pz-q { flex: 1; min-width: 0; }
+.pz-find .btn { flex: none; min-height: 38px; }
+.pz-note { margin: 2px 2px 0; }
+.pz-none { margin: 18px 2px; }
+.pz-all { margin-left: auto; display: inline-flex; gap: 14px; }
+.pz-all .lnk { padding: 6px 2px; }
+.pz-all .lnk:disabled { opacity: .4; cursor: default; }
+button.pz-card { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.pz-card.off { opacity: .5; }
+.pz-card.off:hover { opacity: .8; }
+.pz-eye { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--faint); }
+.pz-eye.on { color: var(--ok); background: var(--ok-soft); }
+.pz-card.edit:not(.off) .pz-ic { background: var(--accent-soft); color: var(--accent); }
 .pz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
 .pz-card {
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; min-height: 72px;

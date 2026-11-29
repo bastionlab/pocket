@@ -28,7 +28,6 @@ else if (st.sig !== sig) Object.assign(st, fresh(), st.res ? { found: pz.slots.m
 st.found = st.found.filter(w => pz.slots.some(s => s.answer === w))
 
 const over = computed(() => !!st.res)
-const isFound = (i: number) => st.found.includes(pz.slots[i].answer)
 const bonusSet = new Set(pz.bonus)
 /** the letter a square shows: finished words, hint letters, and everything once the game is over */
 const shown = computed(() => {

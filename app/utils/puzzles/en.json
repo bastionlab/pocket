@@ -517,7 +517,8 @@
       "quiz-travel": "Eight travel and geography questions: three easy (1 point), three medium (2), two hard (3). Reach 60% of the points to solve it. A hint removes two wrong answers.",
       "crossword-mini": "Fill the 5x5 grid from the clues. Tap a square to select it, tap again to switch between across and down. A word is judged as soon as it is full: a right word locks, a wrong one is cleared again. Hints cost coins and lock a letter.",
       "crossword": "Fill the 7x7 grid from the clues. Tap a square to select it, tap again to switch between across and down. A word is judged as soon as it is full: a right word locks, a wrong one is cleared again. Easy has more blocks and shorter words, hard has long ones. Hints cost coins and lock a letter.",
-      "word-trail": "Trace words on the letter tiles: drag across neighbouring tiles (diagonals count, no tile twice in a word), or tap them one by one and press Enter. A word that is an answer of the crossword fills in. Tiles can be reused for other words. A hint places one word and shows its path."
+      "word-trail": "Trace words on the letter tiles: drag across neighbouring tiles (diagonals count, no tile twice in a word), or tap them one by one and press Enter. A word that is an answer of the crossword fills in. Tiles can be reused for other words. A hint places one word and shows its path.",
+      "chess": "Play the best move for the side at the bottom of the board. The opponent moves first, then you play, they answer, and so on until the puzzle is solved; any move that gives checkmate counts. Tap a piece, then a highlighted square (on a computer you can also drag). A wrong move is shown for a moment, taken back and counted as a mistake. A hint shows which piece to move. Three puzzles per day and level. Puzzles from the Lichess database (CC0)."
     },
     "mm": {
       "colours": {
@@ -874,6 +875,45 @@
       "sure": "Really?",
       "gaveUp": "Gave up, solution shown",
       "summary": "Solved in {time}"
+    },
+    "find": {
+      "search": "Search games",
+      "edit": "Choose games",
+      "done": "Done",
+      "editHint": "Tap a game to show or hide it. Hidden games stay out of the grid, today's count and the random pick.",
+      "hidden": "{n} hidden",
+      "none": "No games found",
+      "showAll": "Show all",
+      "hideAll": "Hide all",
+      "hiddenState": "hidden",
+      "shownState": "shown"
+    },
+    "chess": {
+      "puzzle": "Puzzle",
+      "mistakes": "Mistakes",
+      "rating": "Rating",
+      "board": "Chess board",
+      "white": "White",
+      "black": "Black",
+      "opp": "Opponent moves...",
+      "find": "{c} to move: find the best move",
+      "retry": "Try again, {c} to move",
+      "wrong": "Not that one",
+      "good": "Good",
+      "solved": "Solved",
+      "hinted": "Move the highlighted piece",
+      "promote": "Promote to",
+      "cell": "{sq}, {c} {p}",
+      "piece": {
+        "p": "pawn",
+        "n": "knight",
+        "b": "bishop",
+        "r": "rook",
+        "q": "queen",
+        "k": "king"
+      },
+      "sumClean": "All three solved, no mistakes.",
+      "sumMiss": "All three solved. Mistakes: {m}, hints: {h}"
     }
   }
 }

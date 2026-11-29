@@ -121,7 +121,7 @@ function check() {
 }
 onMounted(() => {
   if (!word.value) setup()
-  else if (!window.matchMedia('(pointer: coarse)').matches) inp.value?.focus() // a hardware keyboard types at once; a phone uses the keys
+  else if (!rows.value.length || !window.matchMedia('(pointer: coarse)').matches) inp.value?.focus() // a hardware keyboard types at once; a phone uses the keys
 })
 defineExpose({ typed, check, canCheck, toggleHint, showHint, hinted, reveal })
 </script>
@@ -134,11 +134,12 @@ defineExpose({ typed, check, canCheck, toggleHint, showHint, hinted, reveal })
       <button type="button" class="btn sm ghost clr" :disabled="!inked || locked" @click="clear">{{ t('lang.hy.clear') }}</button>
     </div>
     <template v-else>
-      <input ref="inp" v-model="typed" :lang="c.lang" class="typed" type="text" inputmode="none" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+      <input ref="inp" v-model="typed" :lang="c.lang" class="typed" type="text" :inputmode="rows.length ? 'none' : 'text'" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
         :disabled="locked" :placeholder="t('lang.hy.typeWord')" @keydown.enter.prevent="check">
       <div v-if="showHint && !locked" class="hintline muted">{{ t('lang.hy.translit') }}: {{ c.tr }}</div>
       <p v-if="c.lang === 'ru' && !locked" class="hintline faint">{{ t('lang.ru.looseNote') }}</p>
-      <div v-if="!locked" class="kb">
+      <p v-if="c.lang === 'fr' && !locked" class="hintline faint">{{ t('lang.fr.looseNote') }}</p>
+      <div v-if="!locked && rows.length" class="kb">
         <div v-for="(row, i) in rows" :key="i" class="kbrow">
           <button v-for="k in row" :key="k" type="button" :lang="c.lang" class="key" @mousedown.prevent @click="type(k)">{{ k }}</button>
         </div>

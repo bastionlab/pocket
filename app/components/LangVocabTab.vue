@@ -23,7 +23,7 @@ const found = computed(() => {
   if (!s) return []
   const ns = s.normalize('NFC')
   return (words.value ?? []).filter((w: any) => w.f
-    ? w.f.toLowerCase().includes(ns) || (lg === 'ru' && w.f.normalize('NFC').replace(/\u0301/g, '').toLowerCase().includes(ns.replace(/\u0301/g, ''))) || w.tr.toLowerCase().includes(ns) || w.en.some((e: string) => e.toLowerCase().includes(s))
+    ? w.f.toLowerCase().includes(ns) || (lg === 'ru' && w.f.normalize('NFC').replace(/\u0301/g, '').toLowerCase().includes(ns.replace(/\u0301/g, ''))) || (lg === 'fr' && frFold(w.f, false).includes(frFold(ns, false))) || w.tr.toLowerCase().includes(ns) || w.en.some((e: string) => e.toLowerCase().includes(s))
     : w.ja.includes(s) || w.r.includes(s) || w.en.toLowerCase().includes(s)).slice(0, 200)
 })
 const folded = ref<Record<number, boolean>>({})

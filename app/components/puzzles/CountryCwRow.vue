@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CONTINENTS, fmtArea, fmtPop, isLandlocked, type Country } from '../../utils/puzzles/countries'
-import { CW_TILES, type CwInfo, type CwTile } from '../../utils/puzzles/geo'
+import { CW_TILES, type CwInfo } from '../../utils/puzzles/geo'
 
 /** one Country Wordle guess: flag + name, then six tiles (green = same, yellow = close, grey = no); `noDir` hides the direction arrow (hard) */
 const props = defineProps<{ c: Country, info: CwInfo, fresh?: boolean, noDir?: boolean }>()

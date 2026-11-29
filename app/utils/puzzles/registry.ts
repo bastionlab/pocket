@@ -55,6 +55,7 @@ export const PUZZLE_GAMES: GameMeta[] = [
   { id: 'memory-match', name: 'Memory Match', kind: 'logic', unit: 'flips', icon: 'brain', levels: ['easy', 'medium', 'hard'], max: 520, fit: true },
   { id: 'bridges', name: 'Bridges', kind: 'logic', unit: 'min', icon: 'link', hint: 'Connect the islands', levels: ['easy', 'medium', 'hard'], max: 560, fit: true },
   { id: 'queens', name: 'Queens', kind: 'logic', unit: 'min', icon: 'star', hint: 'One queen per row, column and colour', levels: ['easy', 'medium', 'hard'], max: 560, fit: true },
+  { id: 'chess', name: 'Chess puzzles', kind: 'logic', unit: 'mistakes', icon: 'target', hint: 'Find the best move (Lichess puzzles)', levels: ['easy', 'medium', 'hard'], max: 520, fit: true },
   { id: 'country-wordle', name: 'Country Wordle', kind: 'geo', unit: 'tries', icon: 'globe', levels: ['easy', 'medium', 'hard'], max: 600 },
   { id: 'flaggle', name: 'Flaggle', kind: 'geo', unit: 'tries', icon: 'flag', max: 520 },
   { id: 'capital-quiz', name: 'Capital Quiz', kind: 'geo', unit: 'right', icon: 'building-2', high: true, max: 520 },

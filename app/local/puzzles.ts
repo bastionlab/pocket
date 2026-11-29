@@ -2,7 +2,8 @@
 // Puzzle content is never stored: the page generates it from (game id + day). Coins are global (wallet + ledger).
 import { defineLocal, LocalError } from './registry'
 import { kv, nowSec } from './store'
-import { PUZZLE_GAMES, gameMeta, parseGameKey, isDay, shiftDay } from '../utils/puzzles/registry'
+import { PUZZLE_GAMES, gameMeta, parseGameKey, isDay, isRandomDay, shiftDay } from '../utils/puzzles/registry'
+import { rngFor } from '../utils/puzzles/rng'
 
 interface Row { game: string, day: string, solved: number, attempts: number, score: number, detail: string, updated: number }
 
@@ -145,4 +146,23 @@ defineLocal('POST', '/api/puzzles/hint', async ({ body }) => {
   }
   await move(-cost, 'hint', game, day)
   return { ok: true, coins: (await wallet()).coins, cost }
+})
+
+// The day's Chess puzzles (Lichess excerpt, CC0): the data is a lazy chunk loaded on the first request, the same 3 puzzles
+// per day and level as the dashboard route (rngFor('chess:<level>', day)). Each: { id, fen, moves (UCI, moves[0] is the opponent's move), rating, themes }.
+const CHESS_PER_DAY = 3
+const chessRows: Record<string, string[][]> = {}
+defineLocal('GET', '/api/puzzles/chess', async ({ query }) => {
+  const level = String(query.level ?? 'medium'), day = String(query.day ?? '')
+  const { CHESS_PUZZLES } = await import('./chessData')
+  if (!(level in CHESS_PUZZLES)) throw bad('bad level')
+  if (!isDay(day) && !isRandomDay(day)) throw bad('bad day')
+  const all = (chessRows[level] ??= (CHESS_PUZZLES[level as keyof typeof CHESS_PUZZLES] ?? '').split('\n').filter(Boolean).map(l => l.split('|')))
+  const rng = rngFor(`chess:${level}`, day)
+  const picked = new Set<number>()
+  while (picked.size < CHESS_PER_DAY) picked.add(rng.int(all.length))
+  return [...picked].map((i) => {
+    const [id, fen, moves, rating, themes] = all[i]!
+    return { id, fen, moves: moves!.split(' '), rating: Number(rating), themes: (themes ?? '').split(',').filter(Boolean) }
+  })
 })

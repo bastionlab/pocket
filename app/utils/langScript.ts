@@ -6,7 +6,12 @@ import type { HyItem } from './lang'
 
 /** the languages whose letter / word cards use the trace pad and the typing keyboard */
 export const SCRIPT_LANGS = ['hy', 'ru']
-export const isScript = (lang?: string) => SCRIPT_LANGS.includes(lang ?? '')
+/** the pack courses whose cards are typed words (SCRIPT_LANGS plus French, which has no trace pad and no on-screen keyboard) */
+export const TYPED_LANGS = [...SCRIPT_LANGS, 'fr']
+export const isScript = (lang?: string) => TYPED_LANGS.includes(lang ?? '')
+/** French: case, accents and a leading article (le / la / l' / les / un / une / des) don't count, nor the (m) / (f) tag */
+export const frFold = (s: string, article = true) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[’‘`]/g, "'")
+  .replace(/\s*\((?:m|f)\)\s*$/, '').replace(article ? /^(?:l'|(?:le|la|les|un|une|des)\s+)\s*/ : /^$/, '')
 
 /** the on-screen keyboards, one array per row. hy: the lowercase alphabet in order plus the ligature և; ru: the standard ЙЦУКЕН layout */
 export const SCRIPT_KEYS: Record<string, string[][]> = {
@@ -22,6 +27,7 @@ export const scriptAnswer = (c: Pick<HyItem, 't' | 'f' | 'id'>) => (c.t === 'l' 
 export const scriptNorm = (lang: string | undefined, s: string) => {
   let o = s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
   if (lang === 'ru') o = o.replace(RU_STRESS, '').replace(/ё/g, 'е')
+  if (lang === 'fr') o = frFold(o).replace(/\s+/g, ' ').trim()
   return o
 }
 /** the font stack the trace pad paints the target glyph with (it has to cover the script) */
