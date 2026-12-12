@@ -1,27 +1,31 @@
 <script setup lang="ts">
+import { st } from '~/utils/shellText'
+const prefs = usePrefs()
 const route = useRoute()
 const router = useRouter()
 
 const tabs = [
-  { to: '/', label: 'Home', icon: 'home' },
-  { to: '/habits', label: 'Habits', icon: 'check' },
-  { to: '/puzzles', label: 'Puzzles', icon: 'gamepad' },
-  { to: '/languages', label: 'Languages', icon: 'languages' },
-  { to: '/notes', label: 'Notes', icon: 'note' },
+  { to: '/', label: () => st('home'), icon: 'home' },
+  { to: '/habits', label: () => st('habits'), icon: 'check' },
+  { to: '/puzzles', label: () => st('puzzles'), icon: 'gamepad' },
+  { to: '/languages', label: () => st('languages'), icon: 'languages' },
+  { to: '/notes', label: () => st('notes'), icon: 'note' },
 ]
-const titles: Record<string, string> = {
-  '/': 'Bastion Pocket', '/habits': 'Habits', '/puzzles': 'Puzzles',
-  '/languages': 'Languages', '/notes': 'Notes', '/backup': 'Backup',
+// hidden tabs (Settings) leave the nav only: isRoot/active keep using the full list
+const shown = computed(() => tabs.filter(t => t.to === '/' || !prefs.hidden.includes(t.to)))
+const titles: Record<string, () => string> = {
+  '/': () => st('appName'), '/habits': () => st('habits'), '/puzzles': () => st('puzzles'),
+  '/languages': () => st('languages'), '/notes': () => st('notes'), '/backup': () => st('backup'), '/settings': () => st('settings'),
 }
 const base = computed(() => '/' + (route.path.split('/')[1] || ''))
-const title = computed(() => titles[base.value] || 'Bastion Pocket')
+const title = computed(() => titles[base.value]?.() || st('appName'))
 // pages open their sub-views through query keys (puzzle game g, note n, habit h, study/kanji/vocab/grammar ...) and push a history entry
 const DETAIL = ['g', 'n', 'h', 'study', 'k', 'd', 'v', 'p']
 const inDetail = computed(() => DETAIL.some(k => route.query[k] !== undefined))
 const isRoot = computed(() => tabs.some(t => t.to === route.path) && !inDetail.value)
 const active = (to: string) => to === '/' ? route.path === '/' : base.value === to
 
-useHead({ title: computed(() => base.value === '/' ? 'Bastion Pocket' : `${title.value} - Bastion Pocket`) })
+useHead({ title: computed(() => base.value === '/' ? st('appName') : `${title.value} - ${st('appName')}`) })
 
 function back() {
   if (window.history.state?.back) router.back()
@@ -34,29 +38,29 @@ function back() {
   <div class="shell">
     <nav class="side" aria-label="Main">
       <div class="brand">Bastion</div>
-      <NuxtLink v-for="t in tabs" :key="t.to" :to="t.to" class="nav" :class="{ on: active(t.to) }">
-        <Icon :name="t.icon" :size="18" /><span>{{ t.label }}</span>
+      <NuxtLink v-for="t in shown" :key="t.to" :to="t.to" class="nav" :class="{ on: active(t.to) }">
+        <Icon :name="t.icon" :size="18" /><span>{{ t.label() }}</span>
       </NuxtLink>
       <NuxtLink to="/backup" class="nav bottom" :class="{ on: active('/backup') }">
-        <Icon name="download" :size="18" /><span>Backup</span>
+        <Icon name="download" :size="18" /><span>{{ st('backup') }}</span>
       </NuxtLink>
     </nav>
 
     <div class="main">
       <header class="top">
-        <button v-if="!isRoot" class="hbtn" type="button" aria-label="Back" @click="back">
+        <button v-if="!isRoot" class="hbtn" type="button" :aria-label="st('back')" @click="back">
           <Icon name="chevron-left" :size="22" />
         </button>
         <span v-else class="hbtn ghost" aria-hidden="true" />
         <h1 class="ttl">{{ title }}</h1>
-        <NuxtLink to="/backup" class="hbtn" aria-label="Backup"><Icon name="download" :size="20" /></NuxtLink>
+        <NuxtLink to="/settings" class="hbtn" :aria-label="st('settings')"><Icon name="cog" :size="20" /></NuxtLink>
       </header>
       <main class="wrap"><slot /></main>
     </div>
 
     <nav class="tabbar" aria-label="Main">
-      <NuxtLink v-for="t in tabs" :key="t.to" :to="t.to" class="tab" :class="{ on: active(t.to) }">
-        <Icon :name="t.icon" :size="22" /><span>{{ t.label }}</span>
+      <NuxtLink v-for="t in shown" :key="t.to" :to="t.to" class="tab" :class="{ on: active(t.to) }">
+        <Icon :name="t.icon" :size="22" /><span>{{ t.label() }}</span>
       </NuxtLink>
     </nav>
   </div>

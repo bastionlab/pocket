@@ -45,6 +45,14 @@ const readings = (c: any) => [...c.kun.map((r: string) => r.replace(/[.-]/g, '')
 const word = computed<[string, string, string] | null>(() => (writing.value ? card.value.word : null))
 /** grammar: the exercises asked this time (3 at random), fixed per card shown */
 const asked = ref<any[]>([])
+// vocabulary: read the foreign word out as soon as its card shows (the speaker button replays it)
+const speechOn = useLangSpeech()
+const curLang = useState<string>('lang:pick', () => 'ja')
+const autoText = computed<string>(() => !card.value ? '' : sc.value && !scWrite.value ? scText(card.value) : kind.value === 'read' && card.value.ja ? card.value.r : '')
+watch(() => (card.value ? `${card.value.id}:${card.value.reps}` : ''), (k) => {
+  const t = autoText.value
+  if (k && t && speechOn.value && langSpeakState(t) === 'idle') langSpeak(t, curLang.value)
+}, { immediate: true })
 const nextUrl = () => $fetch<any>('/api/lang/next', { query: { deck: props.deck } })
 
 function take(r: any) {

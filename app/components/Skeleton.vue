@@ -29,6 +29,8 @@ withDefaults(defineProps<{ kind?: 'lines' | 'rows' | 'tiles' | 'cards' | 'band',
   content: ''; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / .04), transparent); animation: shimmer 1.4s infinite;
 }
+/* the white sheen is invisible on a light panel */
+:global(:root[data-theme='light']) .b::after { background: linear-gradient(90deg, transparent, rgb(0 0 0 / .05), transparent); }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .b::after { animation: none; } }
 .line { height: 12px; }

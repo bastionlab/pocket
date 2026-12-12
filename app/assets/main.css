@@ -15,7 +15,21 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);      /* default: things arriving or settling */
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* small overshoot: entrances, press release */
   --ease-in: cubic-bezier(.4, 0, 1, 1);          /* leaving the screen */
+  --on-accent: #0a0c10;
   color-scheme: dark;
+}
+/* light theme: device setting (Settings, data-theme on <html>); dark above stays the default */
+:root[data-theme='light'] {
+  --bg: #f6f7f9; --panel: #ffffff; --panel-2: #eef0f4; --line: #e3e6ec; --line-2: #cdd2dc;
+  --text: #14161b; --muted: #5c6475; --faint: #667085;
+  --accent: #4a6cf0; --accent-soft: #e6ebfd;
+  --ok: #17794f; --ok-soft: rgba(23, 121, 79, .12);
+  --warn: #9a6200; --warn-soft: rgba(154, 98, 0, .13);
+  --bad: #c73636; --bad-soft: rgba(199, 54, 54, .1);
+  --track: #e3e6ec;
+  --claude: #c2512f; --term-bg: #f1f3f6; --term-fg: #1f2430;
+  --on-accent: #ffffff;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -34,6 +48,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .small { font-size: 12px; }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 ::selection { background: rgba(142, 166, 255, .3); }
+:root[data-theme='light'] ::selection { background: rgba(74, 108, 240, .22); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -71,7 +86,7 @@ button.pill:active:not(:disabled) { transform: scale(.97); transition-duration: 
 .btn:active:not(:disabled) { transform: scale(.97); transition-duration: 60ms; }
 @media (hover: hover) { .btn:hover { border-color: var(--faint); text-decoration: none; } }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #0a0c10; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 @media (hover: hover) { .btn.primary:hover { filter: brightness(1.08); } }
 .btn.danger { color: var(--bad); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
@@ -119,7 +134,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .empty-state { padding: 40px 12px; text-align: center; color: var(--muted); }
 .errbox { border: 1px solid var(--bad-soft); background: var(--bad-soft); color: var(--bad); border-radius: var(--radius-sm); padding: 8px 12px; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .seg > button, .chip { min-height: 34px; } .btn.sm { min-height: 32px; } }
-.btn.primary .pill { background: rgba(10, 12, 16, .22); color: inherit; border-color: transparent; }
+.btn.primary .pill { background: color-mix(in srgb, var(--on-accent) 22%, transparent); color: inherit; border-color: transparent; }
 
 /* Nerd Font icons for the terminals (p10k / omz use nerdfont-v3). Icons only: the unicode-range limits it
    to the private-use areas, so normal text keeps --mono and nothing downloads until a terminal needs it. */
@@ -144,6 +159,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .md a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .md pre { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; border-radius: 7px; overflow-x: auto; }
 pre .hl-k { color: #c792ea; } pre .hl-s { color: #c3e88d; } pre .hl-n { color: #f78c6c; } pre .hl-c { color: var(--faint); font-style: italic; }
+:root[data-theme='light'] pre .hl-k { color: #7e3fb0; } :root[data-theme='light'] pre .hl-s { color: #2f7a1f; } :root[data-theme='light'] pre .hl-n { color: #b4501f; }
 .md :not(pre) > code { background: var(--panel-2); padding: 1px 4px; border-radius: 4px; }
 .md blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 2px solid var(--line-2); color: var(--muted); }
 .md img { max-width: 100%; }
@@ -151,7 +167,7 @@ pre .hl-k { color: #c792ea; } pre .hl-s { color: #c3e88d; } pre .hl-n { color: #
 .md th, .md td { min-width: 70px; }
 
 /* tap-twice delete (useArm): the armed button (.sure) turns solid red and says "Sure?" */
-.sure, .sure:hover { background: var(--bad) !important; border-color: var(--bad) !important; color: #0a0c10 !important; font-weight: 600; width: auto !important; padding: 0 10px !important; animation: armpop var(--dur) var(--ease-spring); }
+.sure, .sure:hover { background: var(--bad) !important; border-color: var(--bad) !important; color: var(--on-accent) !important; font-weight: 600; width: auto !important; padding: 0 10px !important; animation: armpop var(--dur) var(--ease-spring); }
 @keyframes armpop { from { transform: scale(.9) } }
 @media (prefers-reduced-motion: reduce) { .sure { animation: none; } }
 

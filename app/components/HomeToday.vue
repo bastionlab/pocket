@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { st, langName } from "~/utils/shellText"
 /** Home "Today" card: read-only glance at habits, the daily puzzle, languages due and open todos. Data from the local handlers only. */
 interface Row { key: string, to: string, label: string, text: string, bar?: number }
 
@@ -15,29 +16,29 @@ async function habitsRow(): Promise<Row | 'none' | null> {
   const due = habits.filter(h => h.freq === 'daily' || (h.days ?? []).includes(wd))
   if (!due.length) return null
   const done = due.filter(h => (r.checks?.[h.id] ?? []).includes(day)).length
-  return { key: 'habits', to: '/habits', label: 'Habits', text: done === due.length ? 'All done' : `${done} of ${due.length} done`, bar: done / due.length }
+  return { key: 'habits', to: '/habits', label: st('habits'), text: done === due.length ? st('allDone') : st('nOfDone', { done, n: due.length }), bar: done / due.length }
 }
 async function puzzleRow(): Promise<Row | null> {
   const r: any = await $fetch('/api/puzzles')
   const games: any[] = r?.games ?? []
   if (!games.length) return null
   const solved = games.some(g => g.today?.solved)
-  return { key: 'puzzles', to: '/puzzles', label: 'Daily puzzle', text: solved ? 'Solved' : 'Not solved yet' }
+  return { key: 'puzzles', to: '/puzzles', label: st('dailyPuzzle'), text: solved ? st('solved') : st('notSolved') }
 }
 async function langRows(): Promise<Row[]> {
   const r: any = await $fetch('/api/lang')
   const out: Row[] = []
   for (const id of r?.enabled ?? []) {
     const n = Number(r.due?.[id] ?? 0)
-    const name = (r.languages ?? []).find((l: any) => l.id === id)?.name ?? id
-    out.push({ key: `lang-${id}`, to: '/languages', label: name, text: n > 0 ? `${n} card${n === 1 ? '' : 's'} due` : 'Nothing due' })
+    const name = langName({ id, name: (r.languages ?? []).find((l: any) => l.id === id)?.name })
+    out.push({ key: `lang-${id}`, to: '/languages', label: name, text: n === 1 ? st('cardDue') : n > 0 ? st('cardsDue', { n }) : st('nothingDue') })
   }
   return out
 }
 async function notesRow(): Promise<Row | null> {
   const r: any = await $fetch('/api/notes')
   const n = (r?.notes ?? []).filter((x: any) => x.kind === 'todo' && x.state === 'active').length
-  return n ? { key: 'notes', to: '/notes', label: 'Notes', text: `${n} open todo${n === 1 ? '' : 's'}` } : null
+  return n ? { key: 'notes', to: '/notes', label: st('notes'), text: n === 1 ? st('openTodo') : st('openTodos', { n }) } : null
 }
 
 let seq = 0
@@ -63,7 +64,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVis))
 
 <template>
   <section class="today">
-    <strong>Today</strong>
+    <strong>{{ st('today') }}</strong>
     <div v-if="loading" class="rows" aria-hidden="true">
       <div v-for="i in 3" :key="i" class="sk" />
     </div>
@@ -73,8 +74,8 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVis))
         <span class="v">{{ r.text }}</span>
         <i v-if="r.bar != null" class="bar"><b :style="{ width: `${Math.round(r.bar * 100)}%` }" /></i>
       </NuxtLink>
-      <NuxtLink v-if="noHabits" to="/habits" class="r"><span class="l">Habits</span><span class="v muted">Add your first habit</span></NuxtLink>
-      <p v-if="!rows.length && !noHabits" class="muted small">Nothing to show yet.</p>
+      <NuxtLink v-if="noHabits" to="/habits" class="r"><span class="l">{{ st('habits') }}</span><span class="v muted">{{ st('addFirstHabit') }}</span></NuxtLink>
+      <p v-if="!rows.length && !noHabits" class="muted small">{{ st('nothingYet') }}</p>
     </div>
   </section>
 </template>

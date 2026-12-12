@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { st } from '~/utils/shellText'
 const cards = [
-  { to: '/habits', name: 'Habits', icon: 'check', desc: 'Build streaks' },
-  { to: '/puzzles', name: 'Puzzles', icon: 'gamepad', desc: 'Daily puzzles and quizzes' },
-  { to: '/languages', name: 'Languages', icon: 'languages', desc: 'Kana, kanji and more' },
-  { to: '/notes', name: 'Notes', icon: 'note', desc: 'Quick notes with todos' },
-  { to: '/backup', name: 'Backup', icon: 'download', desc: 'Save or restore your data' },
+  { to: '/habits', name: () => st('habits'), icon: 'check', desc: () => st('descHabits') },
+  { to: '/puzzles', name: () => st('puzzles'), icon: 'gamepad', desc: () => st('descPuzzles') },
+  { to: '/languages', name: () => st('languages'), icon: 'languages', desc: () => st('descLanguages') },
+  { to: '/notes', name: () => st('notes'), icon: 'note', desc: () => st('descNotes') },
+  { to: '/backup', name: () => st('backup'), icon: 'download', desc: () => st('descBackup') },
 ]
 
 const standalone = ref(false)
@@ -32,22 +33,22 @@ async function install() {
 
 <template>
   <div>
-    <p class="sub">Your add-ons, on this phone. Nothing leaves the device.</p>
+    <p class="sub">{{ st('homeSub') }}</p>
 
     <HomeToday />
 
     <div class="grid">
       <NuxtLink v-for="c in cards" :key="c.to" :to="c.to" class="card tile">
         <Icon :name="c.icon" :size="22" />
-        <strong>{{ c.name }}</strong>
-        <small>{{ c.desc }}</small>
+        <strong>{{ c.name() }}</strong>
+        <small>{{ c.desc() }}</small>
       </NuxtLink>
     </div>
 
     <div v-if="!standalone && (deferred || isIos)" class="card">
-      <strong>Install</strong>
-      <button v-if="deferred" class="btn primary" type="button" @click="install">Install app</button>
-      <small v-else>Tap the Share button in Safari, then Add to Home Screen.</small>
+      <strong>{{ st('install') }}</strong>
+      <button v-if="deferred" class="btn primary" type="button" @click="install">{{ st('installApp') }}</button>
+      <small v-else>{{ st('installIos') }}</small>
     </div>
   </div>
 </template>

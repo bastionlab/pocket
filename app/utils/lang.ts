@@ -64,19 +64,21 @@ const spk = reactive({ key: '', st: 'idle' as SpeakState })
 /** can the language on screen be read out? (the page sets it from /api/lang; false hides the speaker buttons) */
 export const useLangSpeech = () => useState<boolean>('lang:speech', () => true)
 export const langSpeakState = (text: string): SpeakState => (spk.key === text ? spk.st : 'idle')
-/** the voice language of a text, by its script */
-const voiceLang = (t: string) => (/[\u0530-\u058F]/.test(t) ? 'hy-AM' : /[\u0400-\u04FF]/.test(t) ? 'ru-RU' : 'ja-JP')
-export function langSpeak(text: string) {
+const TAGS: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr: 'fr-FR' }
+/** the voice language of a text: by its script, else (Latin letters) the language being learned */
+const voiceLang = (t: string, cur?: string) => (/[\u0530-\u058F]/.test(t) ? 'hy-AM' : /[\u0400-\u04FF]/.test(t) ? 'ru-RU'
+  : /[\u3040-\u30FF\u4E00-\u9FFF]/.test(t) ? 'ja-JP' : TAGS[cur ?? ''] ?? 'ja-JP')
+export function langSpeak(text: string, cur?: string) {
   if (!import.meta.client || !text || !('speechSynthesis' in window)) return
   const was = spk.key === text && (spk.st === 'play' || spk.st === 'load')
   speechSynthesis.cancel()
   spk.key = ''; spk.st = 'idle'
   if (was) return
-  const lang = voiceLang(text)
+  const lang = voiceLang(text, cur)
   const u = new SpeechSynthesisUtterance(text.normalize('NFC').replace(/\u0301/g, ''))
   u.lang = lang
-  const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').toLowerCase() === lang.toLowerCase())
-    ?? speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
+  const vs = speechSynthesis.getVoices(), norm = (x: SpeechSynthesisVoice) => x.lang.replace('_', '-').toLowerCase()
+  const v = vs.find(x => norm(x) === lang.toLowerCase()) ?? vs.find(x => { const n = norm(x), b = lang.slice(0, 2).toLowerCase(); return n === b || n.startsWith(b + '-') })
   if (v) u.voice = v
   spk.key = text; spk.st = 'load'
   u.onstart = () => { if (spk.key === text) spk.st = 'play' }

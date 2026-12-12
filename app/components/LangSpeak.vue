@@ -2,11 +2,13 @@
 /** speaker button: plays the clip, shows loading / playing / error */
 const props = withDefaults(defineProps<{ text: string, size?: number }>(), { size: 16 })
 const speech = useLangSpeech()
+// the language being learned: decides the voice for Latin-script text (French)
+const cur = useState<string>('lang:pick', () => 'ja')
 const st = computed(() => langSpeakState(props.text))
 </script>
 
 <template>
-  <button v-if="speech" type="button" class="btn ghost icon spk" :class="st" :aria-label="st === 'err' ? 'Sound unavailable' : 'Play sound'" @click.stop="langSpeak(text)">
+  <button v-if="speech" type="button" class="btn ghost icon spk" :class="st" :aria-label="st === 'err' ? 'Sound unavailable' : 'Play sound'" @click.stop="langSpeak(text, cur)">
     <Icon :name="st === 'load' ? 'refresh-cw' : st === 'err' ? 'triangle-alert' : 'volume-2'" :size="size" />
   </button>
 </template>

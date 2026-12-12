@@ -1,0 +1,933 @@
+{
+  "puzzles": {
+    "title": "Rätsel",
+    "all": "Alle Rätsel",
+    "retry": "Nochmal",
+    "loadError": "Rätsel konnten nicht geladen werden.",
+    "kinds": {
+      "all": "Alle",
+      "word": "Wörter",
+      "logic": "Logik",
+      "geo": "Geografie",
+      "quiz": "Quiz"
+    },
+    "games": {
+      "wordle": {
+        "hint": "Errate das Wort mit fünf Buchstaben in sechs Versuchen."
+      },
+      "anagram": {
+        "hint": "Bring die Buchstaben in Ordnung, mit drei Hinweisen."
+      },
+      "hangman": {
+        "hint": "Finde das Wort, bevor acht Buchstaben falsch sind."
+      },
+      "word-ladder": {
+        "hint": "Ändere jeweils einen Buchstaben, in sechs Schritten."
+      },
+      "connections": {
+        "hint": "Sortiere sechzehn Wörter in vier Gruppen."
+      },
+      "spelling-bee": {
+        "hint": "Bilde Wörter aus sieben Buchstaben und finde das Pangramm."
+      },
+      "sudoku-mini": {
+        "hint": "Sechs mal sechs: Fülle jede Zeile, Spalte und jeden Block."
+      },
+      "sudoku": {
+        "hint": "Der Klassiker, neun mal neun."
+      },
+      "minesweeper": {
+        "hint": "Räume das Feld, ohne eine Mine zu treffen."
+      },
+      "nonogram": {
+        "hint": "Male das Bild nach den Zahlenhinweisen."
+      },
+      "lights-out": {
+        "hint": "Schalte alle Lichter aus."
+      },
+      "mastermind": {
+        "hint": "Knacke den versteckten Farbcode."
+      },
+      "higher-lower": {
+        "hint": "Wird der nächste Begriff öfter oder seltener bei Google gesucht?"
+      },
+      "math-24": {
+        "hint": "Mach aus vier Zahlen die 24."
+      },
+      "sliding-3x3": {
+        "hint": "Schiebe die Kacheln zurück in die richtige Reihenfolge."
+      },
+      "takuzu": {
+        "hint": "Fülle das Raster mit 0 und 1, nie drei gleiche nebeneinander."
+      },
+      "memory-match": {
+        "hint": "Finde alle Paare mit möglichst wenigen Zügen."
+      },
+      "country-wordle": {
+        "hint": "Finde das Land anhand von Entfernung und Richtung."
+      },
+      "flaggle": {
+        "hint": "Nenne das Land zur Flagge."
+      },
+      "capital-quiz": {
+        "hint": "Fünf Hauptstädte, jeweils vier Antworten."
+      },
+      "outline-guess": {
+        "hint": "Welches Land passt zu diesen drei Fakten?"
+      },
+      "queens": {
+        "hint": "Eine Dame pro Zeile, Spalte und Farbe."
+      }
+    },
+    "pill": {
+      "none": "Nicht gespielt",
+      "failed": "Verloren",
+      "streak": "Serie {n}",
+      "solved": "Gelöst",
+      "progress": "Läuft",
+      "solvedLevel": "Gelöst - {level}"
+    },
+    "in": {
+      "tries": "In {n} Versuch gelöst | In {n} Versuchen gelöst",
+      "guesses": "Mit {n} Tipp gelöst | Mit {n} Tipps gelöst",
+      "steps": "In {n} Schritt gelöst | In {n} Schritten gelöst",
+      "words": "Gelöst, {n} Wort | Gelöst, {n} Wörter",
+      "min": "In {n} Min. gelöst",
+      "moves": "In {n} Zug gelöst | In {n} Zügen gelöst",
+      "flips": "In {n} Zug gelöst | In {n} Zügen gelöst",
+      "points": "Gelöst, Serie von {n}",
+      "right": "Gelöst, {n} richtig"
+    },
+    "day": {
+      "prev": "Vorheriger Tag",
+      "next": "Nächster Tag",
+      "today": "Heute",
+      "label": "Tag",
+      "goToday": "Zu heute springen"
+    },
+    "result": {
+      "title": "Ergebnis",
+      "solved": "Gelöst",
+      "failed": "Nicht gelöst",
+      "copy": "Ergebnis kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt",
+      "saved": "Gespeichert",
+      "saveFailed": "Ergebnis konnte nicht gespeichert werden",
+      "played": "Schon gespielt",
+      "replay": "Nochmal spielen",
+      "best": "Beste Serie {n}",
+      "next": "Nächstes offenes Spiel",
+      "allDone": "Alle Spiele für heute erledigt."
+    },
+    "enter": "Eingabe",
+    "delete": "Löschen",
+    "clear": "Leeren",
+    "submit": "Abschicken",
+    "erase": "Radieren",
+    "restart": "Neustart",
+    "giveUp": "Aufgeben",
+    "moves": "Züge: {n}",
+    "flips": "Züge: {n}",
+    "answerWas": "Die Lösung war {a}",
+    "typeCountry": "Land eingeben",
+    "loading": "Lädt",
+    "wordle": {
+      "short": "Zu wenige Buchstaben",
+      "unknown": "Nicht in der Wortliste",
+      "hard": "Schwerer Modus",
+      "contrast": "Hoher Kontrast",
+      "board": "Ratefeld",
+      "empty": "leer",
+      "hardPos": "{n}. Buchstabe muss {l} sein",
+      "hardHas": "Tipp muss {l} enthalten",
+      "how": "Sechs Versuche, um das Wort zu finden. Grün: richtiger Buchstabe, richtige Stelle. Gelb: im Wort, aber an anderer Stelle. Grau: nicht im Wort.",
+      "praise": {
+        "1": "Genial",
+        "2": "Fantastisch",
+        "3": "Beeindruckend",
+        "4": "Prächtig",
+        "5": "Stark",
+        "6": "Uff"
+      },
+      "state": {
+        "g": "richtig",
+        "y": "im Wort",
+        "x": "nicht im Wort"
+      },
+      "summaryWin": "{praise}, gelöst in {n} von 6",
+      "summaryLoss": "Das Wort war {a}",
+      "tries": "Versuche",
+      "hints": "Hinweise"
+    },
+    "anagram": {
+      "left": "Versuche übrig: {n}",
+      "hint": "Hinweis ({n} übrig)",
+      "wrong": "Leider nicht. {n} übrig",
+      "solved": "Entschlüsselt",
+      "shuffle": "Mischen",
+      "answer": "Deine Antwort",
+      "letters": "Buchstaben",
+      "how": "Tippe Buchstaben, um die Felder zu füllen, und tippe einen gesetzten Buchstaben, um ihn zurückzunehmen. Ein Hinweis deckt einen Buchstaben auf und sperrt ihn.",
+      "words": "Wörter zum Lösen",
+      "letterCount": "{n} Buchstaben",
+      "summaryClean": "Alle drei Wörter, keine Fehler",
+      "summaryWin": "Alle drei Wörter, {n} Fehler | Alle drei Wörter, {n} Fehler",
+      "summaryLoss": "{k} von 3 Wörtern. Das Wort war {a}",
+      "word": "Wort",
+      "mistakes": "Fehler",
+      "missed": "Das Wort war {a}"
+    },
+    "hangman": {
+      "wrong": "Falsch: {n} von {max}",
+      "lives": "{n} übrig",
+      "word": "Wort mit {n} Buchstaben",
+      "won": "Gelöst mit {n} Fehlern",
+      "summaryWin": "Gelöst, {n} von {max} Leben verloren",
+      "summaryLoss": "Das Wort war {a}",
+      "livesLabel": "Leben",
+      "wrongLabel": "Falsch",
+      "noLetter": "Kein {l} im Wort"
+    },
+    "ladder": {
+      "bad": "Ändere einen Buchstaben, sodass ein echtes Wort entsteht",
+      "left": "Schritte übrig: {n}",
+      "step": "Schritt {n} von {max}",
+      "par": "Par {n}",
+      "parTag": "Par",
+      "undo": "Zurück",
+      "chain": "Wortleiter",
+      "start": "Start",
+      "target": "Ziel",
+      "short": "Gib drei Buchstaben ein",
+      "same": "Ändere einen Buchstaben",
+      "multi": "Ändere immer nur einen Buchstaben",
+      "used": "In dieser Leiter schon benutzt",
+      "unknown": "Nicht in der Wortliste",
+      "won": "Erreicht in {n} (Par {best})",
+      "path": "Ein kürzester Weg: {p}",
+      "how": "Komm vom Startwort zum Zielwort und ändere pro Schritt einen Buchstaben. Jeder Schritt muss ein echtes Wort sein.",
+      "stepN": "Schritte {n}",
+      "current": "Aktuelles Wort",
+      "letter": "Buchstabe {l}, Position {n}",
+      "picker": "Neuer Buchstabe",
+      "tap": "Tippe auf einen Buchstaben, um ihn zu ändern",
+      "pickFor": "Wähle den neuen Buchstaben {n}",
+      "try": "Versuch",
+      "shortest": "Kürzester Weg, {n} Schritte",
+      "summaryWin": "Erreicht in {n} Schritten, Par {par}",
+      "summaryLoss": "Keine Schritte mehr. Par war {par}",
+      "stepsLabel": "Schritte",
+      "parLabel": "Par"
+    },
+    "connections": {
+      "left": "Fehler übrig: {n}",
+      "oneAway": "Fast richtig",
+      "shuffle": "Mischen",
+      "deselect": "Alle abwählen",
+      "again": "Schon getippt",
+      "nope": "Keine Gruppe",
+      "board": "Wörter",
+      "how": "Finde vier Gruppen mit je vier Wörtern, die etwas gemeinsam haben. Wähle vier Kacheln und schicke sie ab. Vier Fehler beenden das Spiel.",
+      "summaryClean": "Alle vier Gruppen, keine Fehler",
+      "summaryWin": "Alle vier Gruppen, {n} Fehler | Alle vier Gruppen, {n} Fehler",
+      "summaryLoss": "{k} von 4 Gruppen gefunden",
+      "groups": "Gruppen",
+      "mistakes": "Fehler"
+    },
+    "bee": {
+      "short": "Zu kurz",
+      "centre": "Nimm den mittleren Buchstaben",
+      "dupe": "Schon gefunden",
+      "unknown": "Nicht in der Wortliste",
+      "pangram": "Pangramm",
+      "goal": "Finde das Wort mit allen sieben Buchstaben",
+      "points": "Punkte",
+      "words": "Wörter: {n}",
+      "finish": "Beenden",
+      "missing": "Mittlerer Buchstabe fehlt",
+      "plus": "+{n}",
+      "pangramPts": "Pangramm! +{n}",
+      "pangramFound": "Pangramm gefunden, weiter so",
+      "none": "Noch keine Wörter",
+      "ranks": "Ränge",
+      "letters": "Buchstaben",
+      "centreLetter": "{l}, mittlerer Buchstabe",
+      "shuffle": "Buchstaben mischen",
+      "rank": {
+        "0": "Anfänger",
+        "1": "Guter Start",
+        "2": "Auf dem Weg",
+        "3": "Gut",
+        "4": "Solide",
+        "5": "Schön",
+        "6": "Stark",
+        "7": "Erstaunlich",
+        "8": "Genie",
+        "9": "Bienenkönigin"
+      },
+      "how": "Wörter brauchen mindestens vier Buchstaben und den mittleren Buchstaben. Vier Buchstaben geben 1 Punkt, längere Wörter einen Punkt pro Buchstabe, ein Pangramm (alle sieben Buchstaben) +7.",
+      "hints": "Wörter mit Hinweis",
+      "summary": "{rank}, {pts} Punkte, {n} Wörter",
+      "pointsLabel": "Punkte",
+      "wordsLabel": "Wörter",
+      "toNext": "{n} bis zum nächsten"
+    },
+    "mines": {
+      "left": "Minen übrig: {n}",
+      "dig": "Aufdecken",
+      "flag": "Flagge",
+      "boom": "Bumm",
+      "retry": "Nochmal",
+      "cell": "Zeile {r}, Spalte {c}, {s}",
+      "closed": "verdeckt",
+      "flagged": "markiert",
+      "mine": "Mine",
+      "blank": "leer",
+      "howTitle": "So geht's",
+      "how": "Eine Zahl zählt die Minen um sie herum. Lange drücken (oder Rechtsklick) setzt eine Flagge. Tippe auf eine Zahl mit allen Flaggen, um den Rest um sie zu öffnen.",
+      "sumSolved": "Geräumt in {time}. Hinweise: {h}",
+      "sumFailed": "Mine getroffen nach {n} von {total} sicheren Feldern",
+      "fair": "Faires Feld: kein Raten nötig",
+      "hintSafe": "Hinweis: Die Zahlen beweisen, dass dieses Feld sicher ist",
+      "hintMine": "Hinweis: Die Zahlen beweisen, dass hier eine Mine ist"
+    },
+    "nono": {
+      "fill": "Füllen",
+      "mark": "Markieren",
+      "cell": "Zeile {r}, Spalte {c}, {s}",
+      "filled": "gefüllt",
+      "crossed": "durchgestrichen",
+      "empty": "leer",
+      "undo": "Zurück",
+      "reset": "Feld leeren",
+      "howTitle": "So geht's",
+      "how": "Die Zahlen geben die Blöcke gefüllter Felder in jeder Linie an. Ziehe über Felder, um eine Linie zu füllen. Mit Markieren streichst du Felder durch, die leer bleiben müssen.",
+      "sumSolved": "Gelöst in {time}. Hinweise: {h}"
+    },
+    "mastermind": {
+      "code": "Der Code war"
+    },
+    "hl": {
+      "streak": "Serie: {n}",
+      "ask": "Ist die nächste Zahl höher oder niedriger?",
+      "higher": "Höher",
+      "lower": "Niedriger",
+      "over": "Runde vorbei",
+      "streakLabel": "Serie",
+      "goal": "Ziel: {n}",
+      "reachedPill": "Ziel erreicht",
+      "trail": "Bisherige Runden",
+      "current": "Aktuelle Zahl {n}",
+      "correct": "Richtig",
+      "wasHigher": "Falsch, sie war höher",
+      "wasLower": "Falsch, sie war niedriger",
+      "reached": "Ziel erreicht mit einer Serie von {n}",
+      "short": "Serie von {n}, {m} bis zum Ziel",
+      "question": "Wird {b} öfter oder seltener gesucht als {a}?",
+      "rounds": "Serie {n} von {max} Runden",
+      "ended": "Runde vorbei",
+      "more": "Öfter gesucht",
+      "less": "Seltener gesucht",
+      "perMonth": "ca. Suchen pro Monat",
+      "hidden": "Suchen pro Monat",
+      "hintLabel": "Ziffern",
+      "digits": "{n} Ziffern",
+      "sumWon": "Serie von {n} aus {max}.",
+      "sumShort": "Serie von {n}, {m} bis zum Ziel.",
+      "sumHints": "({h} Hinweise)",
+      "round": "Runde"
+    },
+    "m24": {
+      "not": "Das ist {n}, nicht 24",
+      "ops": "Rechenarten",
+      "op": {
+        "plus": "Plus",
+        "minus": "Minus",
+        "times": "Mal",
+        "divide": "Geteilt durch"
+      },
+      "pick1": "Wähle eine Zahl",
+      "pick2": "Wähle eine Rechenart",
+      "div0": "Durch null kann man nicht teilen",
+      "hintStep": "Versuch {a} {op} {b}",
+      "hintNone": "Von hier kommt man nicht auf 24. Mach einen Schritt rückgängig.",
+      "won": "Das ergibt 24",
+      "undo": "Zurück",
+      "reset": "Zurücksetzen",
+      "hint": "Hinweis",
+      "sure": "Sicher?",
+      "working": "Rechnet",
+      "level0": "Leicht",
+      "level1": "Mittel",
+      "level2": "Schwer",
+      "sumFirst": "24 im ersten Versuch geschafft.",
+      "sumTries": "24 im {n}. Versuch geschafft.",
+      "sumHints": "({h} Hinweise)",
+      "sumLost": "Aufgegeben. Ein Weg: {s}",
+      "levelLabel": "Stufe",
+      "try": "Versuch"
+    },
+    "cw": {
+      "hint": "Entfernung, Richtung, Kontinent und Größe",
+      "left": "Versuche übrig: {n}",
+      "correct": "Richtig",
+      "sameCont": "Gleicher Kontinent",
+      "otherCont": "Anderer Kontinent",
+      "pop": {
+        "same": "Gleich groß",
+        "higher": "Mehr Einwohner",
+        "lower": "Weniger Einwohner"
+      },
+      "km": "{n} km",
+      "hintCont": "Kontinent",
+      "hintFirst": "Erster Buchstabe",
+      "slot": {
+        "cont": "Kontinent",
+        "first": "Erster Buchstabe"
+      }
+    },
+    "flag": {
+      "alt": "Flagge",
+      "continent": "Kontinent: {v}",
+      "capital": "Hauptstadt beginnt mit {v}",
+      "pop": "Einwohner: {v}",
+      "lang": "Hauptsprache: {v}",
+      "name": "{n} Buchstaben, beginnt mit {l}",
+      "sharpen": "Schärfen"
+    },
+    "quiz": {
+      "round": "Runde {n} von {of}",
+      "capitalOf": "Was ist die Hauptstadt von {c}?",
+      "next": "Weiter",
+      "finish": "Beenden"
+    },
+    "facts": {
+      "which": "Welches Land ist das?",
+      "points": "Punkte",
+      "worth": "Jetzt {n} Punkte wert",
+      "gained": "Richtig, +{n} Punkte"
+    },
+    "words": {
+      "howTo": "So geht's",
+      "keyboard": "Tastatur"
+    },
+    "sudoku": {
+      "hints": "Hinweise: {n}",
+      "cell": "Zeile {r}, Spalte {c}, {v}",
+      "blank": "leer",
+      "undo": "Zurück",
+      "notes": "Notizen",
+      "on": "An",
+      "off": "Aus",
+      "hint": "Hinweis",
+      "left": "{n} übrig",
+      "howTitle": "So geht's",
+      "how": "In jeder Zeile, Spalte und jedem Block kommt jede Ziffer genau einmal vor. Tippe auf ein Feld und dann auf eine Ziffer. Im Notizmodus schreibst du kleine Kandidaten, die sich beim Setzen der Ziffer von selbst löschen.",
+      "mistakes": "Fehler: {n} von {max}",
+      "sumSolved": "Gelöst in {time}. Fehler: {m}, Hinweise: {h}",
+      "sumFailed": "Keine Fehler mehr übrig. {n} von {total} Feldern waren richtig",
+      "autoNotes": "Auto-Notizen",
+      "showSolution": "Lösung zeigen",
+      "hideSolution": "Lösung verbergen",
+      "options": "Optionen und Tasten",
+      "digitFirst": "Erst die Ziffer",
+      "conflicts": "Konflikte markieren",
+      "kDigit": "Ziffer setzen (Ziffer zuerst: aktivieren)",
+      "kNotes": "Notizen an / aus",
+      "kAuto": "alle Notizen füllen",
+      "kMove": "bewegen",
+      "kDeselect": "abwählen",
+      "tech": {
+        "naked": "In dieses Feld passt nur eine Ziffer",
+        "row": "Diese Ziffer kann in ihrer Zeile nur hierhin",
+        "col": "Diese Ziffer kann in ihrer Spalte nur hierhin",
+        "box": "Diese Ziffer kann in ihrem Block nur hierhin",
+        "fill": "Keine einfache Technik möglich, das Feld wird einfach gefüllt"
+      }
+    },
+    "takuzu": {
+      "empty": "leer",
+      "v0": "0",
+      "v1": "1",
+      "cell": "Zeile {r}, Spalte {c}, {s}",
+      "counts": "Randzahlen: Nullen und Einsen in dieser Linie",
+      "howTitle": "So geht's",
+      "how": "Tippe auf ein Feld, um zwischen leer, 0 und 1 zu wechseln. Nie drei gleiche nebeneinander, in jeder Zeile und Spalte drei 0en und drei 1en, und keine zwei gleichen Zeilen oder Spalten.",
+      "sumSolved": "Gelöst in {time}. Hinweise: {h}"
+    },
+    "lights": {
+      "moves": "Züge",
+      "lit": "An",
+      "min": "Minimum",
+      "cell": "Zeile {r}, Spalte {c}, {s}",
+      "on": "an",
+      "off": "aus",
+      "left": "Mindestens noch {n} Züge",
+      "howTitle": "So geht's",
+      "how": "Ein Tipp schaltet das Licht und seine vier Nachbarn um. Schalte alle mit möglichst wenigen Zügen aus.",
+      "sumSolved": "Gelöst in {n} Zügen, Minimum {par}"
+    },
+    "progress": "Heute: {n} von {total} erledigt",
+    "bestStreak": "Beste Serie {n}",
+    "sectionDone": "{n} von {total} erledigt",
+    "stats": {
+      "title": "Statistik",
+      "played": "Gespielt",
+      "winRate": "Siegquote",
+      "streak": "Serie",
+      "best": "Beste Serie",
+      "dots": "{n} der letzten 30 Tage gelöst",
+      "solved": "Gelöst",
+      "failed": "Verloren",
+      "none": "Nicht gespielt",
+      "note": "Gespielt und Siegquote zählen deine letzten 30 Ergebnisse."
+    },
+    "how": {
+      "title": "So geht's",
+      "mastermind": "Knacke den versteckten Farbcode in der erlaubten Zahl an Versuchen. Ein gefüllter Punkt heißt: richtige Farbe an der richtigen Stelle, ein Ring: richtige Farbe an der falschen Stelle. Farben können sich wiederholen. Ein Hinweis zeigt einen Stein des Codes.",
+      "higher-lower": "Der erste Begriff zeigt, wie oft er etwa pro Monat bei Google gesucht wird. Wird der zweite öfter oder seltener gesucht? Die Zahlen sind grobe Schätzungen. Mit einer Serie von 6 ist der Tag gelöst, ein falscher Tipp beendet ihn.",
+      "math-24": "Tippe auf eine Karte, eine Rechenart und eine zweite Karte, um sie zu einer zu verbinden. Bilde aus allen vier genau 24. Brüche sind erlaubt, und an manchen Tagen nötig. Ein Hinweis zeigt den nächsten Schritt.",
+      "sliding-3x3": "Bring die Kacheln in Reihenfolge, ab 1 aufwärts und mit der Lücke zuletzt. Tippe auf eine Kachel neben der Lücke oder wische sie zur Lücke. Eine ganze Reihe oder Spalte bewegt sich zusammen. Ein Hinweis zeigt auf die nächste Kachel.",
+      "memory-match": "Decke immer zwei Karten auf. Passende Karten bleiben offen. Finde alle Paare mit möglichst wenigen Zügen. Ein Hinweis zeigt kurz ein Paar und markiert es.",
+      "wordle": "Finde das Wort mit fünf Buchstaben in sechs Versuchen. Grün: richtiger Buchstabe, richtige Stelle. Gelb: im Wort, aber an anderer Stelle. Grau: nicht im Wort.",
+      "quordle": "Vier Wordles gleichzeitig, ein Satz Tipps, neun Versuche. Jede Taste zeigt vier Farben, eine pro Feld. Ein gelöstes Feld wird gestoppt.",
+      "anagram": "Entschlüssele nacheinander drei Wörter mit sechs, sieben und acht Buchstaben. Tippe Buchstaben, um sie zu setzen, und tippe einen gesetzten Buchstaben, um ihn zurückzunehmen. Sechs Fehler insgesamt beenden das Spiel. Ein Hinweis sperrt einen richtigen Buchstaben.",
+      "hangman": "Rate das Wort Buchstabe für Buchstabe. Bei sechs falschen Buchstaben ist die Zeichnung fertig. Ein Hinweis deckt einen Buchstaben auf, ohne ein Leben zu kosten.",
+      "word-ladder": "Ändere jeweils einen Buchstaben, um vom Startwort zum Zielwort zu kommen. Tippe auf einen Buchstaben und wähle den Ersatz. Jeder Schritt muss ein echtes Wort sein. Jeder Weg zählt, Par ist der kürzeste.",
+      "connections": "Finde vier Gruppen mit je vier Wörtern, die etwas gemeinsam haben. Wähle vier Kacheln und schicke sie ab. Vorsicht bei Wörtern, die in zwei Gruppen passen. Vier Fehler beenden das Spiel.",
+      "spelling-bee": "Bilde Wörter mit mindestens vier Buchstaben, die den mittleren Buchstaben enthalten. Vier Buchstaben geben 1 Punkt, längere Wörter einen Punkt pro Buchstabe, ein Pangramm (alle sieben Buchstaben) +7.",
+      "sudoku-mini": "Fülle das 6x6-Raster so, dass jede Zeile, Spalte und jeder 2x3-Block die Ziffern 1 bis 6 genau einmal enthält. Eine falsche Ziffer ist ein Fehler: drei Fehler beenden das Spiel. Notizen zählen nicht.",
+      "sudoku": "Fülle das Raster so, dass jede Zeile, Spalte und jeder 3x3-Block die Ziffern 1 bis 9 genau einmal enthält. Eine falsche Ziffer ist ein Fehler: drei Fehler beenden das Spiel. Notizen zählen nicht.",
+      "minesweeper": "Eine Zahl zählt die Minen um sie herum. Jedes Feld ist fair: Ein Start ist schon frei und du kannst den nächsten Zug immer herleiten, ganz ohne Raten. Tippen deckt auf, langes Drücken (oder Rechtsklick) setzt eine Flagge, und ein Tipp auf eine Zahl mit allen Flaggen öffnet den Rest um sie. Ein Hinweis zeigt ein sicheres Feld oder eine Mine.",
+      "nonogram": "Die Zahlen geben die Blöcke gefüllter Felder in jeder Linie an. Ziehe über Felder, um eine Linie zu füllen, und streiche mit Markieren Felder durch, die leer bleiben müssen.",
+      "takuzu": "Tippe auf ein Feld, um zwischen leer, 0 und 1 zu wechseln. Nie drei gleiche nebeneinander, in jeder Zeile und Spalte gleich viele 0en wie 1en, und keine zwei gleichen Zeilen oder Spalten.",
+      "lights-out": "Ein Tipp schaltet das Licht und seine vier Nachbarn um. Schalte alle mit möglichst wenigen Zügen aus.",
+      "bridges": "Verbinde die Inseln mit geraden Brücken. Die Zahl einer Insel sagt, wie viele Brücken sie hat, höchstens zwei zwischen zwei Inseln, ohne Kreuzungen, und am Ende sind alle Inseln verbunden. Tippe auf zwei Inseln in einer Linie oder ziehe zwischen ihnen.",
+      "queens": "Setze in jede Zeile, Spalte und Farbfläche eine Dame. Keine zwei Damen dürfen sich berühren, auch nicht diagonal. Einmal tippen setzt ein X, zweimal eine Dame. Ein Hinweis setzt eine richtige Dame.",
+      "word-search": "Ziehe vom ersten zum letzten Buchstaben eines versteckten Wortes. Wörter laufen nach rechts, nach unten und in höheren Stufen auch diagonal oder rückwärts. Ein gefundenes Wort bleibt markiert. Ein Hinweis umrandet den ersten Buchstaben eines Wortes. Mit der Tastatur bewegen die Pfeiltasten den Cursor, und Leertaste oder Enter startet und beendet eine Auswahl.",
+      "country-wordle": "Errate das Land in 6 Versuchen (8 auf leicht). Jede Kachel vergleicht deinen Tipp mit der Lösung: Entfernung und Richtung, Region, gemeinsame Grenze, Einwohner, Fläche und Küste. Grün ist ein Treffer, Gelb ist nah dran.",
+      "flaggle": "Die Flagge beginnt unscharf und wird mit jedem falschen Tipp schärfer. Errate das Land in 6 Versuchen. Ein Hinweis schärft die Flagge um eine ganze Stufe.",
+      "capital-quiz": "Nenne die Hauptstadt von jeweils 6 Ländern. Vorsicht bei großen Städten, die nicht die Hauptstadt sind. Ein Hinweis entfernt zwei falsche Antworten.",
+      "outline-guess": "Fünf Runden. Fakten über ein Land erscheinen nacheinander, und je weniger du brauchst, desto mehr Punkte gibt es: 6 für einen Fakt, bis runter auf 1 für alle sechs, 0 bei falscher Antwort. Erreiche 15 Punkte.",
+      "shape-guess": "Nenne das Land anhand seines Umrisses in 6 Versuchen. Jeder Tipp zeigt Entfernung, Richtung und Kontinent zur Lösung. Ein Hinweis verrät erst den Kontinent, dann den ersten Buchstaben.",
+      "quiz-knowledge": "Acht Fragen zu allem von Kultur bis Technik: drei leichte (1 Punkt), drei mittlere (2), zwei schwere (3). Mit 60 % der Punkte ist es gelöst. Ein Hinweis entfernt zwei falsche Antworten.",
+      "quiz-science": "Acht Wissenschaftsfragen: drei leichte (1 Punkt), drei mittlere (2), zwei schwere (3). Mit 60 % der Punkte ist es gelöst. Ein Hinweis entfernt zwei falsche Antworten.",
+      "quiz-history": "Acht Geschichtsfragen: drei leichte (1 Punkt), drei mittlere (2), zwei schwere (3). Mit 60 % der Punkte ist es gelöst. Ein Hinweis entfernt zwei falsche Antworten.",
+      "quiz-travel": "Acht Fragen zu Reisen und Geografie: drei leichte (1 Punkt), drei mittlere (2), zwei schwere (3). Mit 60 % der Punkte ist es gelöst. Ein Hinweis entfernt zwei falsche Antworten.",
+      "crossword-mini": "Fülle das 5x5-Raster anhand der Hinweise. Tippe auf ein Feld, um es zu wählen, und nochmal, um zwischen waagerecht und senkrecht zu wechseln. Ein Wort wird bewertet, sobald es voll ist: Ein richtiges Wort rastet ein, ein falsches wird wieder gelöscht. Hinweise kosten Münzen und sperren einen Buchstaben.",
+      "crossword": "Fülle das 7x7-Raster anhand der Hinweise. Tippe auf ein Feld, um es zu wählen, und nochmal, um zwischen waagerecht und senkrecht zu wechseln. Ein Wort wird bewertet, sobald es voll ist: Ein richtiges Wort rastet ein, ein falsches wird wieder gelöscht. Leicht hat mehr Blöcke und kürzere Wörter, schwer hat lange. Hinweise kosten Münzen und sperren einen Buchstaben.",
+      "word-trail": "Zeichne Wörter auf den Buchstabenkacheln: Ziehe über benachbarte Kacheln (Diagonalen zählen, keine Kachel doppelt im Wort) oder tippe sie nacheinander an und drücke Enter. Ein Wort, das im Kreuzworträtsel vorkommt, wird eingetragen. Kacheln können für andere Wörter wieder benutzt werden. Ein Hinweis setzt ein Wort und zeigt seinen Pfad.",
+      "chess": "Spiele den besten Zug für die Seite unten am Brett. Der Gegner zieht zuerst, dann du, er antwortet, und so weiter, bis das Rätsel gelöst ist. Jeder Zug, der Schachmatt setzt, zählt. Tippe auf eine Figur und dann auf ein markiertes Feld, oder ziehe sie. Ein falscher Zug wird kurz gezeigt, zurückgenommen und als Fehler gezählt. Ein Hinweis zeigt, welche Figur du ziehen sollst. Drei Rätsel pro Tag und Stufe. Rätsel aus der Lichess-Datenbank (CC0). Figuren: cburnett-Set von Colin M.L. Burnett (GPLv2+), wie bei Lichess."
+    },
+    "mm": {
+      "colours": {
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "blue": "Blau",
+        "purple": "Lila",
+        "pink": "Rosa",
+        "teal": "Türkis"
+      },
+      "board": "Mastermind-Feld",
+      "palette": "Farben",
+      "slot": "Feld {n}",
+      "empty": "leer",
+      "shapes": "Formen",
+      "undo": "Zurück",
+      "try": "Versuch {n} von {max}",
+      "dupe": "Diesen Code hast du schon probiert",
+      "exact": "Richtige Stelle",
+      "partial": "Falsche Stelle",
+      "won": "Code geknackt in {n}",
+      "lost": "Keine Versuche mehr",
+      "hidden": "Versteckter Code",
+      "codeLabel": "Der Code: {c}",
+      "row": "Zeile {n}: {c}. {e} an der richtigen Stelle, {p} an der falschen Stelle.",
+      "sumWon": "Geknackt in {n} von {max}.",
+      "sumLost": "Keine Versuche mehr. Der Code war {c}.",
+      "sumHints": "({h} Hinweise)",
+      "tries": "Versuch"
+    },
+    "slide": {
+      "moves": "Züge",
+      "goal": "Ziel",
+      "goalLabel": "Ziel: Kacheln 1 bis 8 in Reihenfolge, Lücke zuletzt",
+      "reset": "Zurücksetzen",
+      "how": "Tippe auf eine Kachel neben der Lücke oder wische sie",
+      "solved": "Gelöst in {n} Zügen",
+      "sum": "Gelöst in {n} Zügen.",
+      "sumHints": "({h} Hinweise)",
+      "goalLabelN": "Ziel: Kacheln 1 bis {n} in Reihenfolge, Lücke zuletzt",
+      "hintMove": "Bewege Kachel {n}"
+    },
+    "mem": {
+      "flips": "Züge",
+      "pairs": "Paare",
+      "time": "Zeit",
+      "board": "Memory-Karten",
+      "card": "Karte {n}",
+      "solved": "Alle Paare gefunden in {n} Zügen",
+      "sum": "Alle Paare in {n} Zügen, {time}.",
+      "sumHints": "({h} Hinweise)",
+      "miss": "Kein Paar",
+      "match": "Ein Paar"
+    },
+    "geo": {
+      "noMatch": "Kein Land gefunden",
+      "guess": "Tippen",
+      "dirAria": "Die Lösung liegt bei {d} Grad",
+      "col": {
+        "dist": "Entfernung",
+        "dir": "Richtung",
+        "cont": "Kontinent",
+        "pop": "Einwohner"
+      },
+      "how": "So geht's",
+      "howCw": "Errate das Land in 6 Versuchen. Jeder Tipp zeigt die Entfernung, die Richtung zur Lösung, ob der Kontinent passt und ob die Lösung mehr oder weniger Einwohner hat.",
+      "howFlag": "Die Flagge beginnt unscharf und wird mit jedem falschen Tipp schärfer, und jeder schaltet einen Hinweis frei. Errate das Land in 6 Versuchen.",
+      "howCapital": "Wähle die Hauptstadt für jedes von 5 Ländern. Die Zifferntasten 1 bis 4 antworten, Enter geht weiter.",
+      "howFacts": "Fünf Runden. Fakten über ein Land erscheinen nacheinander: Wähle das Land aus vieren. Grün beim Teilen heißt 3 Fakten oder weniger.",
+      "cwEmpty": "Deine Tipps erscheinen hier.",
+      "won": "Gelöst in {n} von {of}",
+      "lost": "Keine Versuche mehr",
+      "fact": {
+        "cont": "Kontinent",
+        "pop": "Einwohner",
+        "coast": "Küste",
+        "drive": "Fährt auf der",
+        "lang": "Hauptsprache",
+        "cap": "Hauptstadt beginnt mit",
+        "name": "Name"
+      },
+      "correct": "richtig",
+      "youPicked": "Du hast {a} gewählt",
+      "right": "Richtig",
+      "wrong": "Falsch",
+      "notQuite": "Nicht ganz: {a}",
+      "moreFact": "Noch ein Fakt",
+      "cutTwo": "2 entfernen"
+    },
+    "hint": {
+      "label": "Hinweis"
+    },
+    "coins": {
+      "label": "{n} Münzen",
+      "price": "{n} Münzen",
+      "tooPoor": "Nicht genug Münzen ({n} nötig)",
+      "notEnough": "Nicht genug Münzen: Ein Hinweis kostet {n}",
+      "hintFailed": "Hinweis konnte nicht gekauft werden"
+    },
+    "finish": {
+      "close": "Schließen",
+      "earned": "+{n} Münzen",
+      "bonus": "(+{n} Serienbonus)",
+      "streak": "{n} Tage in Folge",
+      "balance": "Kontostand",
+      "all": "Alle Spiele"
+    },
+    "quordle": {
+      "board": "Feld {n}",
+      "boards": "Vier Felder",
+      "progress": "{n} von 4 gelöst, noch {tries} Versuche",
+      "summaryWin": "Alle vier gelöst in {n} von {max} Versuchen",
+      "summaryLoss": "{k} von 4 gelöst. Verpasst: {a}",
+      "solved": "Gelöst",
+      "triesLeft": "Versuche übrig",
+      "missed": "Verpasst: {a}"
+    },
+    "bridges": {
+      "sumSolved": "Gelöst in {time}. Hinweise: {h}",
+      "island": "Insel {n}, {have} Brücken gezeichnet",
+      "met": "{n} von {total} Inseln fertig",
+      "split": "Nicht verbunden"
+    },
+    "queens": {
+      "queens": "Damen",
+      "time": "Zeit",
+      "board": "Damen-Feld",
+      "cell": "Zeile {r}, Spalte {c}, Region {g}, {s}",
+      "queen": "Dame",
+      "mark": "markiert",
+      "empty": "leer",
+      "sum": "Gelöst in {time}.",
+      "sumHints": "Gelöst in {time} mit {h} Hinweisen.",
+      "autoX": "Auto-X",
+      "undo": "Zurück",
+      "clash": "Zwei Damen stehen im Konflikt"
+    },
+    "wsearch": {
+      "found": "Gefunden",
+      "time": "Zeit",
+      "theme": "Thema",
+      "words": "Gesuchte Wörter",
+      "board": "Wortsuche, Thema {theme}",
+      "cursor": "Zeile {r}, Spalte {c}, Buchstabe {l}",
+      "giveUp": "Aufgeben",
+      "sure": "Nochmal tippen zum Aufgeben",
+      "sum": "Alle Wörter gefunden in {time}.",
+      "sumHints": "Alle Wörter gefunden in {time} mit {h} Hinweisen.",
+      "sumGave": "Aufgegeben mit {n} von {total} gefundenen Wörtern."
+    },
+    "shape": {
+      "alt": "Umriss eines Landes"
+    },
+    "qz": {
+      "progress": "Quizfortschritt",
+      "question": "Frage {n} von {total}",
+      "finished": "Alles beantwortet",
+      "pointsWord": "Punkte",
+      "answers": "Antworten",
+      "level1": "Leicht",
+      "level2": "Mittel",
+      "level3": "Schwer",
+      "correct": "Richtig, +{n}.",
+      "wrong": "Nicht ganz.",
+      "next": "Weiter",
+      "finish": "Beenden",
+      "yours": "Du hast gesagt: {a}",
+      "summary": "{pts} von {max} Punkten, {right} von {total} richtig",
+      "questionLabel": "Frage",
+      "pointsLabel": "Punkte",
+      "timed": "Mit Zeit",
+      "timedLabel": "Mit Zeit, {s} Sekunden pro Frage",
+      "timedShare": "(Mit Zeit {s}s)",
+      "secUnit": "s",
+      "timeUp": "Zeit abgelaufen",
+      "timeUpAnswer": "Zeit ist um. Antwort: {a}.",
+      "wrongAnswer": "Nicht ganz. Antwort: {a}.",
+      "rightLabel": "Richtig",
+      "streakLabel": "Serie",
+      "bestLabel": "Beste",
+      "review": "Rückblick",
+      "missed": "{n} verpasst",
+      "noMiss": "Nichts verpasst",
+      "playMissed": "Verpasste nochmal spielen",
+      "backToResult": "Zurück zum Ergebnis",
+      "practice": "Üben",
+      "practiceNote": "Ohne Wertung, keine Münzen.",
+      "practiceLeft": "{n} noch falsch.",
+      "practiceClear": "Diesmal alles richtig.",
+      "summaryTimed": "{pts} von {max} Punkten, {right} von {total} richtig, mit Zeit"
+    },
+    "crossword": {
+      "giveUp": "Aufgeben",
+      "notRight": "Dieses Wort ist nicht richtig.",
+      "locked": "Wort eingerastet.",
+      "sure": "Wirklich?",
+      "grid": "Kreuzworträtsel",
+      "empty": "Leer",
+      "prev": "Vorheriger Hinweis",
+      "next": "Nächster Hinweis",
+      "across": "Waagerecht",
+      "down": "Senkrecht",
+      "revealLetter": "Buchstabe aufdecken",
+      "revealWord": "Wort aufdecken",
+      "summary": "Gelöst in {time}",
+      "gaveUp": "Aufgegeben, Lösung angezeigt",
+      "time": "Zeit",
+      "words": "Wörter"
+    },
+    "cwg": {
+      "tile": {
+        "dist": "Entfernung",
+        "sub": "Region",
+        "border": "Grenze",
+        "pop": "Einwohner",
+        "area": "Fläche",
+        "land": "Küste"
+      },
+      "state": {
+        "ok": "Treffer",
+        "warn": "nah dran",
+        "no": "kein Treffer"
+      },
+      "yes": "Ja",
+      "no": "Nein",
+      "landlocked": "Ohne Meerzugang",
+      "sea": "Meeresküste",
+      "more": "Lösung ist höher",
+      "less": "Lösung ist niedriger",
+      "hintFirst": "Erster Buchstabe",
+      "hintCap": "Hauptstadt-Buchstabe",
+      "slot": {
+        "first": "Beginnt mit",
+        "cap": "Hauptstadt beginnt mit"
+      },
+      "after": "Nach Tipp {n}"
+    },
+    "journey": {
+      "giveUp": "Aufgeben",
+      "continue": "Weiter",
+      "skip": "Überspringen",
+      "right": "Richtig",
+      "wrong": "Nicht ganz: {a}",
+      "skipped": "Übersprungen: {a}",
+      "flagN": "Flagge {n}",
+      "profile": "Länderprofil",
+      "shapeOk": "Umriss in {n}",
+      "shapeMiss": "Umriss verpasst",
+      "areaVal": "{n} Tsd. km²",
+      "points": "Punkte (Umriss {s}, Quiz {t} von {of})",
+      "copy": "Ergebnis kopieren",
+      "copied": "Kopiert",
+      "l": {
+        "capital": "Hauptstadt",
+        "pop": "Einwohner",
+        "area": "Fläche",
+        "currency": "Währung",
+        "langs": "Sprachen",
+        "exports": "Wichtigste Exporte",
+        "imports": "Wichtigste Importe"
+      },
+      "q": {
+        "flag": "Welche Flagge gehört zu {c}?",
+        "pop": "Wie viele Menschen leben in {c}?",
+        "capital": "Was ist die Hauptstadt von {c}?",
+        "export": "Welches davon gehört zu den wichtigsten Exporten von {c}?",
+        "import": "Welches davon gehört zu den wichtigsten Importen von {c}?",
+        "currency": "Welche Währung hat {c}?",
+        "language": "Welche Sprache wird in {c} gesprochen?",
+        "neighbour": "Welches dieser Länder grenzt an {c}?",
+        "region": "Auf welchem Kontinent liegt {c}?"
+      },
+      "fact": {
+        "fun": "{v}",
+        "pop": "Einwohner: etwa {v}.",
+        "area": "Fläche: etwa {v}.",
+        "exports": "Wichtigste Exporte: {v}.",
+        "imports": "Wichtigste Importe: {v}.",
+        "currency": "Währung: {v}.",
+        "languages": "Sprachen: {v}.",
+        "borders": "Grenzt an: {v}.",
+        "region": "Kontinent: {v}."
+      }
+    },
+    "levels": {
+      "label": "Schwierigkeit",
+      "easy": "Leicht",
+      "medium": "Mittel",
+      "hard": "Schwer"
+    },
+    "random": {
+      "label": "Zufall",
+      "another": "Noch ein Zufallsspiel",
+      "play": "Zufälliges Spiel starten",
+      "back": "Zurück zu heute",
+      "game": "Zufallsspiel",
+      "free": "frei",
+      "stats": "Zufallsspiele",
+      "more": "Mehr Spiele",
+      "noCoins": "Zufallsspiele bringen keine Münzen und zählen nicht für die Serie.",
+      "tally": "Zufall: {p} gespielt, {s} gelöst"
+    },
+    "grid": {
+      "time": "Zeit",
+      "mistakes": "Fehler",
+      "mines": "Minen",
+      "filled": "Gefüllt",
+      "islands": "Inseln",
+      "wrongDigit": "Nicht richtig. Fehler {n} von {max}",
+      "outOfMistakes": "Keine Fehler mehr übrig",
+      "firstSafe": "Das erste Aufdecken ist immer sicher",
+      "tzClash": "Eine Regel ist verletzt",
+      "inTheWay": "Eine andere Insel oder Brücke ist im Weg",
+      "sudokuBoard": "Sudoku-Feld",
+      "nonogramBoard": "Nonogramm-Feld",
+      "takuzuBoard": "Takuzu-Feld",
+      "lightsBoard": "Lights-Out-Feld",
+      "bridgesBoard": "Brücken-Feld"
+    },
+    "geo2": {
+      "guesses": "Tipps",
+      "round": "Runde",
+      "right": "Richtig",
+      "score": "Punkte",
+      "worth": "Wert",
+      "answer": "Antwort: {a}",
+      "hintAfter": "Hinweis ab Tipp {n}"
+    },
+    "map": {
+      "title": "Karte",
+      "zoom": "Vergrößern",
+      "world": "Welt",
+      "alt": "Weltkarte. Beim Zoomen ziehen zum Verschieben, tippe auf ein Land für seinen Namen."
+    },
+    "trail": {
+      "words": "Wörter",
+      "time": "Zeit",
+      "field": "Kreuzworträtsel, {n} von {total} Wörtern gesetzt",
+      "trace": "Gezeichnetes Wort",
+      "tiles": "Buchstabenkacheln",
+      "tile": "Buchstabe {l}, Zeile {r}, Spalte {c}",
+      "placeholder": "Zeichne ein Wort",
+      "clear": "Leeren",
+      "across": "Waagerecht",
+      "down": "Senkrecht",
+      "placed": "Wort gesetzt.",
+      "have": "Schon gesetzt.",
+      "short": "Zeichne mindestens drei Buchstaben.",
+      "unknown": "Kein Wort auf dem Feld.",
+      "noPath": "Kein Weg für diesen Buchstaben.",
+      "giveUp": "Aufgeben",
+      "sure": "Wirklich?",
+      "gaveUp": "Aufgegeben, Lösung angezeigt",
+      "summary": "Gelöst in {time}"
+    },
+    "find": {
+      "search": "Spiele suchen",
+      "edit": "Spiele wählen",
+      "done": "Fertig",
+      "editHint": "Tippe auf ein Spiel, um es ein- oder auszublenden. Ausgeblendete Spiele fehlen im Raster, in der Tageszahl und bei der Zufallsauswahl.",
+      "hidden": "{n} ausgeblendet",
+      "none": "Keine Spiele gefunden",
+      "showAll": "Alle zeigen",
+      "hideAll": "Alle ausblenden",
+      "hiddenState": "ausgeblendet",
+      "shownState": "sichtbar"
+    },
+    "chess": {
+      "puzzle": "Rätsel",
+      "mistakes": "Fehler",
+      "rating": "Wertung",
+      "board": "Schachbrett",
+      "white": "Weiß",
+      "black": "Schwarz",
+      "opp": "Gegner zieht...",
+      "find": "{c} am Zug: Finde den besten Zug",
+      "retry": "Nochmal, {c} am Zug",
+      "wrong": "Nicht dieser",
+      "good": "Gut",
+      "solved": "Gelöst",
+      "hinted": "Bewege die markierte Figur",
+      "promote": "Umwandeln in",
+      "cell": "{sq}, {c} {p}",
+      "piece": {
+        "p": "Bauer",
+        "n": "Springer",
+        "b": "Läufer",
+        "r": "Turm",
+        "q": "Dame",
+        "k": "König"
+      },
+      "sumClean": "Alle drei gelöst, keine Fehler.",
+      "sumMiss": "Alle drei gelöst. Fehler: {m}, Hinweise: {h}",
+      "toMove": "{c} am Zug",
+      "best": "Bester Zug!",
+      "keepGoing": "Richtig, weiter so",
+      "tryAgain": "Nicht der Zug, versuch es nochmal",
+      "next": "Nächstes Rätsel",
+      "shown": "Lösung angezeigt",
+      "solution": "Lösung zeigen",
+      "sure": "Zum Bestätigen nochmal tippen",
+      "showing": "Spielt die Lösung...",
+      "flip": "Brett drehen",
+      "soundOn": "Ton an",
+      "soundOff": "Ton aus",
+      "theme": "Brettfarbe",
+      "sumShown": "Lösung bei {n} Rätsel(n) angezeigt: zählt als verloren."
+    }
+  }
+}

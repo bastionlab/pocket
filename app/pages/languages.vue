@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { st, langName } from "~/utils/shellText"
 /**
  * Languages: pick a language at the top (only the ones switched on in Settings → Languages I learn; one language = just its
  * title), then its decks as page tabs. Each deck has its own daily queue (Study opens
@@ -134,7 +135,7 @@ const limitsFor = (cur: number) => [...new Set([...LIMITS, cur])].sort((a, b) =>
       <p v-if="dlError" class="errbox">{{ dlError }}</p>
       <div class="pcards">
         <Panel v-for="l in offered" :key="l.id" class="pc">
-          <div class="pc-name"><b>{{ l.name }}</b><span class="muted" :lang="l.id">{{ l.native }}</span></div>
+          <div class="pc-name"><b>{{ langName(l) }}</b><span class="muted" :lang="l.id">{{ l.native }}</span></div>
           <p class="muted small pc-info">{{ langT(`lang.packInfo.${l.id}`) }}</p>
           <div v-if="dl?.id === l.id" class="pc-prog">
             <div class="bar"><i :style="{ width: `${(100 * dl.n) / dl.total}%` }" /></div>
@@ -151,7 +152,7 @@ const limitsFor = (cur: number) => [...new Set([...LIMITS, cur])].sort((a, b) =>
     <Skeleton v-else-if="!o" kind="cards" :n="4" />
     <template v-else>
       <div class="langs" role="group" :aria-label="langT('lang.title')">
-        <button v-for="l in enabled" :key="l.id" type="button" class="chip" :class="{ on: lang === l.id }" @click="pickLang(l.id)">{{ l.name }}</button>
+        <button v-for="l in enabled" :key="l.id" type="button" class="chip" :class="{ on: lang === l.id }" @click="pickLang(l.id)">{{ langName(l) }}</button>
         <button type="button" class="chip add" @click="adding = true"><Icon name="plus" :size="14" />{{ langT('lang.addLanguage') }}</button>
       </div>
 
@@ -162,7 +163,7 @@ const limitsFor = (cur: number) => [...new Set([...LIMITS, cur])].sort((a, b) =>
         <div v-if="enabled.length > 1" class="all" role="group" :aria-label="langT('lang.allLanguages')">
           <span class="faint small">{{ langT('lang.allLanguages') }}</span>
           <button v-for="l in enabled" :key="l.id" type="button" class="lnk" :class="{ cur: l.id === lang }" @click="pickLang(l.id)">
-            {{ l.name }} <b class="num" :class="{ zero: !o.due[l.id] }">{{ o.due[l.id] ?? 0 }}</b>
+            {{ langName(l) }} <b class="num" :class="{ zero: !o.due[l.id] }">{{ o.due[l.id] ?? 0 }}</b>
           </button>
         </div>
         <div class="decks">
@@ -241,9 +242,9 @@ const limitsFor = (cur: number) => [...new Set([...LIMITS, cur])].sort((a, b) =>
         <Panel :title="langT('lang.langsLearn')" id="lang-set-languages">
           <ul class="plist">
             <li v-for="l in enabled" :key="l.id">
-              <span class="pl-name"><b>{{ l.name }}</b> <span class="muted small" :lang="l.id">{{ l.native }}</span></span>
+              <span class="pl-name"><b>{{ langName(l) }}</b> <span class="muted small" :lang="l.id">{{ l.native }}</span></span>
               <template v-if="removing === l.id">
-                <span class="small muted pl-ask">{{ langT('lang.removeAsk', { name: l.name }) }}</span>
+                <span class="small muted pl-ask">{{ langT('lang.removeAsk', { name: langName(l) }) }}</span>
                 <button type="button" class="btn danger" @click="removePack(l.id)">{{ langT('lang.removeYes') }}</button>
                 <button type="button" class="btn" @click="removing = ''">{{ langT('lang.cancel') }}</button>
               </template>
