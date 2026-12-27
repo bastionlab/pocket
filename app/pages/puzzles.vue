@@ -373,7 +373,7 @@ onMounted(async () => {
               <button type="button" class="lnk small" :disabled="s.count === 0" @click="setHidden(s.list.map(x => x.id), true)">{{ t('puzzles.find.hideAll') }}</button>
             </span>
           </h2>
-          <div class="pz-cards">
+          <div class="pz-cards" :class="{ tiles: !editing && !needle }">
             <button v-for="x in editing ? s.list : []" :key="`e${x.id}`" type="button" class="pz-card edit" :class="{ off: isHidden(x.id) }" :aria-pressed="!isHidden(x.id)" :aria-label="`${x.name}: ${isHidden(x.id) ? t('puzzles.find.hiddenState') : t('puzzles.find.shownState')}`" @click="toggleHidden(x.id)">
               <span class="pz-ic"><Icon :name="gameMeta(x.id)!.icon" :size="20" /></span>
               <span class="pz-ct">
@@ -382,15 +382,15 @@ onMounted(async () => {
               </span>
               <span class="pz-eye" :class="{ on: !isHidden(x.id) }"><Icon :name="isHidden(x.id) ? 'eye-off' : 'eye'" :size="18" /></span>
             </button>
-            <NuxtLink v-for="x in editing ? [] : s.list" :key="x.id" :to="{ path: '/puzzles', query: { g: x.id } }" class="pz-card" :class="{ off: isHidden(x.id) }">
-              <span class="pz-ic" :class="state(x)"><Icon :name="gameMeta(x.id)!.icon" :size="20" /></span>
+            <NuxtLink v-for="x in editing ? [] : s.list" :key="x.id" :to="{ path: '/puzzles', query: { g: x.id } }" class="pz-card" :class="{ off: isHidden(x.id) }" :aria-label="`${x.name}: ${pill(x).text}`">
+              <span class="pz-ic" :class="state(x) || (live(x) ? 'live' : '')"><Icon :name="gameMeta(x.id)!.icon" :size="20" /></span>
               <span class="pz-ct">
                 <b>{{ x.name }}</b>
-                <span class="muted small">{{ hintOf(x.id) }}</span>
+                <span v-if="needle" class="muted small">{{ hintOf(x.id) }}</span>
               </span>
-              <span class="pz-pills">
-                <span class="pill" :class="pill(x).cls">{{ pill(x).text }}</span>
-                <span v-if="x.streak" class="pill accent"><Icon name="flame" :size="12" />{{ t('puzzles.pill.streak', { n: x.streak }) }}</span>
+              <span v-if="needle ? pill(x).cls || x.streak : x.streak" class="pz-pills">
+                <span v-if="needle && pill(x).cls" class="pill" :class="pill(x).cls">{{ pill(x).text }}</span>
+                <span v-if="x.streak" class="pill accent"><Icon name="flame" :size="12" />{{ needle ? t('puzzles.pill.streak', { n: x.streak }) : x.streak }}</span>
               </span>
             </NuxtLink>
           </div>
@@ -542,6 +542,15 @@ button.pz-card { font: inherit; text-align: left; cursor: pointer; width: 100%; 
 @media (hover: hover) { .pz-card:hover { border-color: var(--line-2); text-decoration: none; } }
 .pz-card:active { transform: scale(.985); }
 .pz-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pz-ic.live { background: var(--accent-soft); color: var(--accent); }
+/* the plain list: three icon tiles a row; colour of the icon = solved / not solved / in progress */
+.pz-cards.tiles { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.tiles .pz-card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 6px; text-align: center; }
+.tiles .pz-ic { width: 46px; height: 46px; border-radius: 14px; }
+.tiles .pz-ct { width: 100%; align-items: center; }
+.tiles .pz-ct b { max-width: 100%; font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.tiles .pz-pills { position: absolute; top: 5px; right: 5px; }
+.tiles .pz-pills .pill { padding: 0 5px; font-size: 11px; }
 .pz-ct { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pz-ct b { font-size: 14.5px; font-weight: 600; }
 .pz-ct .small { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }

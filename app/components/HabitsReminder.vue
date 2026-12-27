@@ -72,7 +72,7 @@ async function test() {
     </label>
     <div><button class="btn" type="button" @click="test">Send test notification</button></div>
     <p v-if="msg" class="msg">{{ msg }}</p>
-    <p class="muted small">Reminders arrive while the app is open or when your phone lets the installed app wake up. On iPhone, add the app to the Home Screen first.</p>
+    <p class="muted small">The time is approximate. On iPhone only while the app is open.</p>
   </section>
 </template>
 

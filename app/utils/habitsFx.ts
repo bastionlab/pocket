@@ -68,6 +68,13 @@ function note(f: number, at: number, dur: number, vol = .14, type: OscillatorTyp
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + dur)
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05)
 }
+/** an answer: right = two quick rising bells, wrong = two low falling notes */
+export function sfxAnswer(ok: boolean) {
+  if (!soundOn()) return
+  try { actx ??= new AudioContext(); actx.resume() } catch { return }
+  if (ok) { note(783.99, 0, .14, .16); note(1174.66, .09, .4, .16); note(2349.32, .09, .3, .04, 'sine') }
+  else { note(233.08, 0, .2, .16, 'square'); note(174.61, .15, .38, .14, 'square') }
+}
 /** check: a ding that climbs with every habit done today; win: the perfect-day fanfare */
 export function sfx(kind: 'check' | 'win', n = 1) {
   if (!soundOn()) return

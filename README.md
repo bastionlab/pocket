@@ -1,6 +1,6 @@
 # Bastion Pocket
 
-Habits, Puzzles, Languages and Notes as an installable web app. No server: data lives in the phone's browser storage (IndexedDB). Android: browser menu, Install app. iPhone: Safari, Share, Add to Home Screen.
+Habits, Puzzles and Languages as an installable web app. No server: data lives in the phone's browser storage (IndexedDB). Android: browser menu, Install app. iPhone: Safari, Share, Add to Home Screen.
 
 ## Develop
 Node 22: `npm install`, `npx nuxi dev`, `npx nuxi generate` (output in `.output/public`).

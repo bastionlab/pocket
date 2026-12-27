@@ -6,6 +6,8 @@
 // lose 20 % ease. Days roll over at midnight Berlin. The static data (data/*.json) loads lazily, one chunk per file.
 import { defineLocal, LocalError } from './registry'
 import { kv } from './store'
+import { langXp } from '../utils/lang'
+import { usePrefs } from '../composables/usePrefs'
 
 type DeckKind = 'kana' | 'kanji' | 'alpha' | 'vocab' | 'grammar'
 type DeckDef = { id: string, kind: DeckKind, plain?: boolean }
@@ -45,7 +47,7 @@ const deckOrThrow = (deck: unknown) => {
   if (!d || d.lang.planned) throw new LocalError(400, `unknown deck: ${String(deck).slice(0, 20)}`)
   return d
 }
-const effLesson = (l: number) => Math.max(l, 1) // lesson 0 (greetings) counts as part of lesson 1
+export const lessonOf = (l: number) => Math.max(l, 1) // lesson 0 (greetings) counts as part of lesson 1
 
 const fileCache = new Map<string, Promise<any[]>>()
 const file = (name: string): Promise<any[]> => {
@@ -54,7 +56,7 @@ const file = (name: string): Promise<any[]> => {
 }
 const ITEMS = new Map<string, any[]>()
 const BY = new Map<string, Map<string, any>>()
-async function loadItems(deck: string): Promise<any[]> {
+export async function loadItems(deck: string): Promise<any[]> {
   if (ITEMS.has(deck)) return ITEMS.get(deck)!
   const { lang, def } = defOf.get(deck)!
   const face = (x: any) => x.hy ?? x.ru ?? x.fr // the display field of a pack-course file
@@ -67,7 +69,7 @@ async function loadItems(deck: string): Promise<any[]> {
     const seen = new Set<string>(), out: Point[] = []
     for (const f of fileNames.filter(f => f.startsWith(`${lang.id}-grammar`)).sort())
       for (const p of await file(f)) if (p?.id && !seen.has(p.id)) { seen.add(p.id); out.push({ ...p, examples: (p.examples ?? []).map((e: any) => ({ ...e, t: e.t ?? e.ja })) }) }
-    items = out.sort((a, b) => effLesson(a.lesson) - effLesson(b.lesson)) // stable: file order inside a lesson
+    items = out.sort((a, b) => lessonOf(a.lesson) - lessonOf(b.lesson)) // stable: file order inside a lesson
   }
   ITEMS.set(deck, items)
   BY.set(deck, new Map(items.map(x => [def.kind === 'kana' || def.kind === 'kanji' ? x.k : x.id, x])))
@@ -75,7 +77,7 @@ async function loadItems(deck: string): Promise<any[]> {
 }
 const itemOf = (deck: string, base: string) => BY.get(deck)?.get(base)
 async function loadLang(lang: string) { await Promise.all((LANG_DEFS.find(l => l.id === lang)?.decks ?? []).map(d => loadItems(d.id))) }
-const maxLesson = (lang: string) => Math.max(1, ...(LANG_DEFS.find(l => l.id === lang)?.decks ?? []).flatMap(d => (d.kind === 'vocab' || d.kind === 'grammar' ? (ITEMS.get(d.id) ?? []).map(x => effLesson(x.l ?? x.lesson)) : [])))
+const maxLesson = (lang: string) => Math.max(1, ...(LANG_DEFS.find(l => l.id === lang)?.decks ?? []).flatMap(d => (d.kind === 'vocab' || d.kind === 'grammar' ? (ITEMS.get(d.id) ?? []).map(x => lessonOf(x.l ?? x.lesson)) : [])))
 const publicLangs = () => LANG_DEFS.map(l => ({ id: l.id, name: l.name, native: l.native, planned: !!l.planned, course: l.course ?? 'genki', decks: l.decks, maxLesson: l.planned ? 0 : maxLesson(l.id) }))
 
 /** can this language be read out here? Armenian needs a hy voice in the browser; the others just try */
@@ -95,7 +97,7 @@ const LEARN_AHEAD = 20 * 60 // like Anki: with nothing else left, learning cards
 const MAX_IVL = 36500
 const now = () => Date.now() / 1000
 const berlinDay = (t: number) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(t)
-const studyDay = (t = now()) => berlinDay(t * 1000)
+export const studyDay = (t = now()) => berlinDay(t * 1000)
 const dayNum = (d: string) => Math.floor(Date.parse(`${d}T12:00:00Z`) / 86_400_000)
 
 const readSetting = async (key: string) => (await kv.get(`lang:set:${key}`)) ?? null
@@ -107,7 +109,7 @@ const allCards = async (deck: string) => (await kv.list<Row>(`lang:card:${deck}:
 const allRevs = async (deck: string) => (await kv.list<Rev & { id: number }>(`lang:rev:${deck}:`)).map(x => x.value)
 const fresh = (k: string): Card => ({ k, state: 'new', due: 0, ivl: 0, ease: 2.5, step: 0, reps: 0, lapses: 0, added: now() })
 const cardOnly = (c: Card): Card => ({ k: c.k, state: c.state, due: c.due, ivl: c.ivl, ease: c.ease, step: c.step, reps: c.reps, lapses: c.lapses, added: c.added })
-async function nextSeq() { const n = ((await kv.get<number>('lang:seq')) ?? 0) + 1; await kv.set('lang:seq', n); return n }
+export async function nextSeq() { const n = ((await kv.get<number>('lang:seq')) ?? 0) + 1; await kv.set('lang:seq', n); return n }
 
 // --- settings ---
 type DeckSettings = { newPerDay: number, writing?: boolean, levels?: number[], furigana?: 'after' | 'always', production?: boolean }
@@ -141,7 +143,7 @@ async function putSettings(deck: string, p: Partial<DeckSettings>) {
   await writeSetting(`deck:${deck}`, cur)
   return cur
 }
-async function getLangLesson(lang: string) {
+export async function getLangLesson(lang: string) {
   await loadLang(lang)
   return Math.max(1, Math.min(maxLesson(lang), Math.round(Number((await readSetting(`lang:${lang}`))?.lesson) || 1)))
 }
@@ -275,7 +277,7 @@ async function counts(deck: string, t = now(), data?: Data) {
     write = s.writing ? items.filter((x: HyItem) => graduated.has(x.id) && !seen.has(W + x.id)).map((x: HyItem) => W + x.id) : []
   } else if (kind === 'vocab') {
     const plain = isPlain(deckOrThrow(deck).def), rk = (id: string) => (plain ? id : V + id), wk = (id: string) => (plain ? W + id : VP + id)
-    read = items.filter((x: Vocab) => effLesson(x.l) <= lesson && !seen.has(rk(x.id))).map((x: Vocab) => rk(x.id))
+    read = items.filter((x: Vocab) => lessonOf(x.l) <= lesson && !seen.has(rk(x.id))).map((x: Vocab) => rk(x.id))
     write = s.production ? items.filter((x: Vocab) => graduated.has(x.id) && !seen.has(wk(x.id))).map((x: Vocab) => wk(x.id)) : []
   }
   const newDone = revs.filter(r => r.day === day && r.was === 'new').length
@@ -283,7 +285,7 @@ async function counts(deck: string, t = now(), data?: Data) {
   // grammar draws no new cards: newPerDay is how many points are suggested (learned = marked by the owner)
   if (kind === 'grammar') {
     const left = Math.max(0, s.newPerDay - newDone)
-    suggest = items.filter((x: Point) => effLesson(x.lesson) <= lesson && !seen.has(G + x.id)).slice(0, left)
+    suggest = items.filter((x: Point) => lessonOf(x.lesson) <= lesson && !seen.has(G + x.id)).slice(0, left)
       .map((x: Point) => ({ id: x.id, title: x.title, lesson: x.lesson }))
   }
   const writeOn = kind === 'vocab' ? !!s.production : kind === 'grammar' ? true : !!s.writing
@@ -367,7 +369,7 @@ async function offered(deck: string, k: string) {
   if (kind !== 'vocab') return
   const p = parts(deck, k), x = itemOf(deck, p.base) as Vocab
   if (p.write) { if ((await getCard(deck, p.read))?.state !== 'review') no() }
-  else if (effLesson(x.l) > (await getLangLesson(deck.split('-')[0]!))) no()
+  else if (lessonOf(x.l) > (await getLangLesson(deck.split('-')[0]!))) no()
 }
 
 async function answer(deck: string, k: string, rating: number, secs: number | null) {
@@ -381,6 +383,7 @@ async function answer(deck: string, k: string, rating: number, secs: number | nu
   await kv.set(cardKey(deck, k), { ...n, deck })
   const id = await nextSeq()
   await kv.set(revKey(deck, id), { id, deck, k, ts: t, day: studyDay(t), rating, was: c.state, ivl: n.ivl, secs, prev: before ? cardOnly(before) : null })
+  await streakInfo() // at once, so a reminder never nags in the middle of a session
   return nextCard(deck, t, k)
 }
 
@@ -419,7 +422,7 @@ async function grammarLearn(id: string, lang = 'ja') {
   if (!itemOf(deck, id)) throw new LocalError(404, 'no such grammar point')
   if (await getCard(deck, k)) return { ok: true }
   const item = itemOf(deck, id) as Point
-  if (effLesson(item.lesson) > (await getLangLesson(lang))) throw new LocalError(409, `Reach lesson ${effLesson(item.lesson)} first`)
+  if (lessonOf(item.lesson) > (await getLangLesson(lang))) throw new LocalError(409, `Reach lesson ${lessonOf(item.lesson)} first`)
   const t = now()
   await kv.set(cardKey(deck, k), { deck, k, state: 'review', due: t + 86400, ivl: 1, ease: 2.5, step: 0, reps: 1, lapses: 0, added: t })
   const sid = await nextSeq()
@@ -429,6 +432,36 @@ async function grammarLearn(id: string, lang = 'ja') {
 
 // --- progress ---
 const status = (c: Card) => (c.state === 'review' ? (c.ivl >= 21 ? 3 : 2) : 1) // 0 new, 1 learning, 2 young (< 21 d), 3 mature
+
+// The streak counts every language together. A day counts once something was practised: one lesson or any card.
+// One streak freeze can be held: a missed day uses it up instead of ending the streak, five practised days earn the next one.
+// All of it is worked out from the history, so there is nothing to keep in step. Lessons live in kv `lang:done:<n>`.
+export type LessonDone = { ts: number, day: string, lang: string, kind: string, right: number, total: number, xp: number, secs: number }
+/** what the reminder needs to know, also read by public/sw.js (which cannot load this module): kv `lang:today`.
+ *  The streak is alive through the day `keep`. */
+export type LangToday = { day: string, xp: number, streak: number, keep: string, locale: string }
+const FREEZE_AFTER = 5
+const dayStr = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10)
+export async function streakInfo(day = studyDay()) {
+  const xpBy = new Map<string, number>()
+  const add = (d: string, xp: number) => xpBy.set(d, (xpBy.get(d) ?? 0) + xp)
+  for (const { value: r } of await kv.list<Rev>('lang:rev:')) add(r.day, langXp(r.rating))
+  const lessons = (await kv.list<LessonDone>('lang:done:')).map(x => x.value)
+  for (const l of lessons) add(l.day, l.xp)
+  const n = dayNum(day), first = Math.min(n, ...[...xpBy.keys()].map(dayNum)), frozen = new Set<number>()
+  let streak = 0, freeze = true, run = 0
+  for (let d = first; d <= n; d++) {
+    if (xpBy.has(dayStr(d))) { streak++; if (!freeze && ++run >= FREEZE_AFTER) { freeze = true; run = 0 } }
+    else if (d === n) break // today is still open
+    else if (streak && freeze) { freeze = false; run = 0; frozen.add(d) }
+    else streak = 0
+  }
+  const xp = xpBy.get(day) ?? 0, monday = n - (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7
+  const week = Array.from({ length: 7 }, (_, i) => ({ d: dayStr(monday + i), xp: xpBy.get(dayStr(monday + i)) ?? 0, frozen: frozen.has(monday + i), today: monday + i === n }))
+  const today: LangToday = { day, xp, streak, keep: dayStr(n + (xp ? 1 : 0) + (freeze ? 1 : 0)), locale: usePrefs().locale }
+  await kv.set('lang:today', today)
+  return { xp, streak, freeze, freezeIn: freeze ? 0 : FREEZE_AFTER - run, week, lessons }
+}
 
 async function langOverview(langId: string) {
   const L = LANG_DEFS.find(l => l.id === langId)
@@ -466,13 +499,21 @@ async function langOverview(langId: string) {
   }
   // Genki lesson progress: words introduced (their reading card exists) and grammar points learned, of the current lesson
   const vId = `${L.id}-vocab`, gId = `${L.id}-grammar`
-  const inLesson = (deck: string, key: (x: any) => number) => (ITEMS.get(deck) ?? []).filter(x => effLesson(key(x)) === lesson)
+  const inLesson = (deck: string, key: (x: any) => number) => (ITEMS.get(deck) ?? []).filter(x => lessonOf(key(x)) === lesson)
   const vw = inLesson(vId, (x: Vocab) => x.l), gp = inLesson(gId, (x: Point) => x.lesson)
   const lessonInfo = {
     n: lesson, max: maxLesson(L.id),
     words: { introduced: vw.filter((x: Vocab) => state[vId]?.[x.id] != null).length, total: vw.length },
     grammar: { learned: gp.filter((x: Point) => state[gId]?.[x.id] != null).length, total: gp.length },
   }
+  // the path: every lesson of the vocabulary with how many of its words have been met
+  const met = new Map<number, { n: number, words: number, seen: number }>()
+  for (const x of ITEMS.get(vId) ?? []) {
+    const n = lessonOf(x.l), row = met.get(n) ?? { n, words: 0, seen: 0 }
+    row.words++; if (state[vId]?.[x.id] != null) row.seen++
+    met.set(n, row)
+  }
+  const path = [...met.values()].sort((a, b) => a.n - b.n)
   // activity across the language's decks
   const byDay = new Map<string, { day: string, n: number, ok: number, secs: number }>()
   for (const r of allRev) {
@@ -484,12 +525,8 @@ async function langOverview(langId: string) {
   const since = dayNum(day) - 182
   const heat: Record<string, number> = {}
   for (const d of days) if (dayNum(d.day) >= since) heat[d.day] = d.n
-  let streak = 0
-  for (let d = dayNum(day) - (heat[day] ? 0 : 1); ; d--) {
-    const s = new Date(d * 86_400_000).toISOString().slice(0, 10)
-    if (!byDay.has(s)) break
-    streak++
-  }
+  const info = await streakInfo(day)
+  for (const l of info.lessons) if (l.lang === L.id && dayNum(l.day) >= since) heat[l.day] = (heat[l.day] ?? 0) + l.total
   const month = allRev.filter(r => r.was === 'review' && r.ts > t - 30 * 86400)
   const monthOk = month.filter(r => r.rating > 1).length
   const today = byDay.get(day)
@@ -498,7 +535,7 @@ async function langOverview(langId: string) {
   return {
     languages: publicLangs().map(l => ({ ...l, speech: speech[l.id] })), enabled: await getLanguages(), due: await dueByLang(t),
     lang: L.id, day, lesson: lessonInfo, settings: { lesson, decks: settings },
-    decks, levels, status: state, heat, streak, forecast,
+    decks, levels, status: state, heat, forecast, path, streak: info.streak, freeze: info.freeze, freezeIn: info.freezeIn, xp: info.xp, week: info.week,
     retention: month.length ? Math.round((100 * monthOk) / month.length) : null,
     today: { reviews: today?.n ?? 0, mins: Math.round((today?.secs ?? 0) / 60) },
     total: { reviews: days.reduce((s, d) => s + d.n, 0) },

@@ -74,7 +74,7 @@ async function forget() {
 
       <Panel v-if="point.exercises?.length" :title="langT('lang.grammar.practice')">
         <template v-if="practicing">
-          <LangPractice :key="practiceKey" :exercises="point.exercises" :lang="props.lang">
+          <LangPractice :key="practiceKey" :exercises="point.exercises" :lang="props.lang" :known="(st(point.id)?.ivl ?? 0) >= 7">
             <button type="button" class="btn" @click="practiceKey++">{{ langT('lang.grammar.again') }}</button>
           </LangPractice>
         </template>

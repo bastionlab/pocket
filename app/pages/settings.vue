@@ -5,7 +5,6 @@ const optional = [
   { to: '/habits', label: () => st('habits'), icon: 'check' },
   { to: '/puzzles', label: () => st('puzzles'), icon: 'gamepad' },
   { to: '/languages', label: () => st('languages'), icon: 'languages' },
-  { to: '/notes', label: () => st('notes'), icon: 'note' },
 ]
 const shown = (to: string) => !prefs.hidden.includes(to)
 function toggle(to: string) {
@@ -29,7 +28,7 @@ function toggle(to: string) {
       </div>
     </Panel>
 
-    <Panel :title="st('tabs')" :sub="st('tabsSub')" id="set-tabs" fold="">
+    <Panel :title="st('tabs')" id="set-tabs" fold="">
       <div class="row">
         <span class="lbl"><Icon name="home" :size="20" />{{ st('home') }}</span>
         <button type="button" class="sw on" role="switch" aria-checked="true" disabled :aria-label="st('home')"><i /></button>
@@ -46,8 +45,6 @@ function toggle(to: string) {
         <Icon name="chevron-right" :size="18" />
       </NuxtLink>
     </Panel>
-
-    <p class="note">{{ st('deviceNote') }}</p>
   </div>
 </template>
 
@@ -66,5 +63,4 @@ function toggle(to: string) {
 .sw.on::before { background: var(--accent-soft); border-color: var(--accent); }
 .sw.on i { transform: translateX(28px); background: var(--accent); }
 .sw:disabled { cursor: default; opacity: .6; }
-.note { margin: 4px 2px 0; font-size: 12px; color: var(--faint); }
 </style>

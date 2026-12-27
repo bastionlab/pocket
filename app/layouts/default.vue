@@ -9,10 +9,10 @@ const tabs = [
   { to: '/habits', label: () => st('habits'), icon: 'check' },
   { to: '/puzzles', label: () => st('puzzles'), icon: 'gamepad' },
   { to: '/languages', label: () => st('languages'), icon: 'languages' },
-  { to: '/notes', label: () => st('notes'), icon: 'note' },
+  { to: '/settings', label: () => st('settings'), icon: 'cog' },
 ]
 // hidden tabs (Settings) leave the nav only: isRoot/active keep using the full list
-const shown = computed(() => tabs.filter(t => t.to === '/' || !prefs.hidden.includes(t.to)))
+const shown = computed(() => tabs.filter(t => t.to === '/' || t.to === '/settings' || !prefs.hidden.includes(t.to)))
 const titles: Record<string, () => string> = {
   '/': () => st('appName'), '/habits': () => st('habits'), '/puzzles': () => st('puzzles'),
   '/languages': () => st('languages'), '/notes': () => st('notes'), '/backup': () => st('backup'), '/settings': () => st('settings'),
@@ -20,10 +20,12 @@ const titles: Record<string, () => string> = {
 const base = computed(() => '/' + (route.path.split('/')[1] || ''))
 const title = computed(() => titles[base.value]?.() || st('appName'))
 // pages open their sub-views through query keys (puzzle game g, note n, habit h, study/kanji/vocab/grammar ...) and push a history entry
-const DETAIL = ['g', 'n', 'h', 'study', 'k', 'd', 'v', 'p']
+const DETAIL = ['g', 'n', 'h', 'study', 'lesson', 'k', 'd', 'v', 'p']
 const inDetail = computed(() => DETAIL.some(k => route.query[k] !== undefined))
 const isRoot = computed(() => tabs.some(t => t.to === route.path) && !inDetail.value)
-const active = (to: string) => to === '/' ? route.path === '/' : base.value === to
+/** a way back for sub-views without their own close button (the review screen and the info sheets have one) */
+const backable = computed(() => !isRoot.value && !['study', 'lesson', 'k', 'v'].some(k => route.query[k] !== undefined))
+const active = (to: string) => to === '/' ? route.path === '/' : base.value === to || (to === '/settings' && base.value === '/backup')
 
 useHead({ title: computed(() => base.value === '/' ? st('appName') : `${title.value} - ${st('appName')}`) })
 
@@ -41,21 +43,13 @@ function back() {
       <NuxtLink v-for="t in shown" :key="t.to" :to="t.to" class="nav" :class="{ on: active(t.to) }">
         <Icon :name="t.icon" :size="18" /><span>{{ t.label() }}</span>
       </NuxtLink>
-      <NuxtLink to="/backup" class="nav bottom" :class="{ on: active('/backup') }">
-        <Icon name="download" :size="18" /><span>{{ st('backup') }}</span>
-      </NuxtLink>
     </nav>
 
     <div class="main">
-      <header class="top">
-        <button v-if="!isRoot" class="hbtn" type="button" :aria-label="st('back')" @click="back">
-          <Icon name="chevron-left" :size="22" />
-        </button>
-        <span v-else class="hbtn ghost" aria-hidden="true" />
-        <h1 class="ttl">{{ title }}</h1>
-        <NuxtLink to="/settings" class="hbtn" :aria-label="st('settings')"><Icon name="cog" :size="20" /></NuxtLink>
-      </header>
-      <main class="wrap"><slot /></main>
+      <main class="wrap">
+        <h1 class="sr-only">{{ title }}</h1>
+        <button v-if="backable" class="back" type="button" @click="back"><Icon name="chevron-left" :size="20" />{{ st('back') }}</button>
+        <slot /></main>
     </div>
 
     <nav class="tabbar" aria-label="Main">
@@ -71,19 +65,8 @@ function back() {
 .shell .side { display: none; }
 .shell .tabbar { display: none; }
 .shell .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.shell .top {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px;
-  padding: env(safe-area-inset-top) 8px 0; min-height: calc(52px + env(safe-area-inset-top));
-  background: var(--bg); border-bottom: 1px solid var(--line);
-}
-.shell .hbtn {
-  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-  border: 0; background: transparent; color: var(--text); border-radius: var(--radius-sm); padding: 0;
-}
-.shell .hbtn.ghost { pointer-events: none; }
-.shell .hbtn:active { background: var(--panel-2); }
-.shell .ttl { flex: 1; margin: 0; text-align: center; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shell .wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 14px calc(24px + var(--tabbar)); }
+.shell .back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 6px -6px; padding: 0 12px 0 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+.shell .wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + var(--tabbar)); }
 
 @media (max-width: 760px) {
   .shell { --tabbar: calc(58px + env(safe-area-inset-bottom)); }
@@ -93,8 +76,8 @@ function back() {
     background: var(--panel); border-top: 1px solid var(--line);
   }
   .shell .tab {
-    flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; color: var(--muted); font-size: 10.5px; text-decoration: none;
+    flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; color: var(--muted); font-size: clamp(9px, 2.65vw, 10.5px); letter-spacing: -.01em; text-decoration: none;
   }
   .shell .tab.on { color: var(--accent); }
 }
@@ -109,10 +92,9 @@ function back() {
     border-radius: var(--radius-sm); color: var(--muted); text-decoration: none;
   }
   .shell .nav.on { color: var(--accent); background: var(--accent-soft); }
-  .shell .nav.bottom { margin-top: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .shell .tab, .shell .nav, .shell .hbtn { transition: color var(--dur) var(--ease-out), background var(--dur) var(--ease-out); }
+  .shell .tab, .shell .nav { transition: color var(--dur) var(--ease-out), background var(--dur) var(--ease-out); }
 }
 
 .sub { color: var(--muted); margin: 0 0 20px; }

@@ -33,7 +33,7 @@ const sub = computed(() => {
     <div class="hero" :class="{ all }">
       <div class="htxt">
         <span class="greet">{{ greet }}</span>
-        <b>{{ fmtDate(now, { weekday: 'long', day: 'numeric', month: 'long' }) }}</b>
+        <b>{{ fmtDate(now, { weekday: 'long', day: 'numeric', month: 'short' }) }}</b>
         <span class="sub">{{ sub }}</span>
       </div>
       <button class="btn ghost icon snd" :aria-label="t(sound ? 'habits.soundOn' : 'habits.soundOff')" @click="emit('sound')"><Icon :name="sound ? 'volume-2' : 'ban'" :size="16"/></button>

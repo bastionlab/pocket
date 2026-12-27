@@ -26,6 +26,27 @@ export const vocabKey = (deck: string, id: string) => (deck.startsWith('ja-') ? 
 export type Exercise = { type: 'choice' | 'fill' | 'order', q: string, options?: string[], a: number | string | string[], tokens?: string[], why?: string }
 export type GrammarPoint = { id: string, lesson: number, title: string, summary: string, explain: string, examples: { t: string, en: string, tr?: string }[], exercises: Exercise[] }
 
+/** XP for one answer: right 10, missed 5 (practice still counts); app/local/languages.ts sums the day with it */
+export const langXp = (rating: number) => (rating > 1 ? 10 : 5)
+/** a language's flag (the puzzles' flag files) */
+export const LANG_FLAG: Record<string, string> = { ja: 'jp', hy: 'am', ru: 'ru', fr: 'fr' }
+export const langFlag = (id: string) => (LANG_FLAG[id] ? `/puzzles-flags/${LANG_FLAG[id]}.svg` : '')
+
+/**
+ * An exercise question without its trailing bracket: "J'ai ＿＿ frère. (I have a brother.)" → the sentence and, on its own line, the hint.
+ * `free` = the hint is only a translation, so it can be left out for someone who knows the point: a whole English sentence under a question
+ * with answers to pick from. Anything needed to answer stays: the word to put in, a gap to type, a missing subject (he / she?).
+ */
+export function splitHint(ex: Pick<Exercise, 'q' | 'type'>): { q: string, hint: string, free: boolean } {
+  const clean = (s: string) => s.replace(/\*+/g, '').trim() // the course texts carry **bold** marks
+  const m = /^(.+?)\s*[(（]([^()（）]+)[)）]\s*[.。]?\s*$/s.exec(ex.q)
+  if (!m) return { q: clean(ex.q), hint: '', free: false }
+  const q = clean(m[1]!), hint = clean(m[2]!)
+  return { q, hint, free: ex.type !== 'fill' && !/^[＿_]/.test(q) && /^[A-Z][\x20-\x7e’]*$/.test(hint) && /\s/.test(hint) && !hint.includes(':') }
+}
+/** answers too long to stand two in a row (a kana or kanji is about two Latin letters wide) */
+export const longOptions = (o: string[] = []) => o.some(s => [...s].reduce((n, c) => n + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 2 : 1), 0) > 13)
+
 /** a deck's static data: fetched once per app load */
 export function useLangDeck<T = KanjiCard>(deck: string) {
   const d = useState<T[] | null>(`lang:deck:${deck}`, () => null)
@@ -68,6 +89,8 @@ const TAGS: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr
 /** the voice language of a text: by its script, else (Latin letters) the language being learned */
 const voiceLang = (t: string, cur?: string) => (/[\u0530-\u058F]/.test(t) ? 'hy-AM' : /[\u0400-\u04FF]/.test(t) ? 'ru-RU'
   : /[\u3040-\u30FF\u4E00-\u9FFF]/.test(t) ? 'ja-JP' : TAGS[cur ?? ''] ?? 'ja-JP')
+/** stop whatever is being read out (leaving the study screen) */
+export function langHush() { if (import.meta.client && 'speechSynthesis' in window) speechSynthesis.cancel(); spk.key = ''; spk.st = 'idle' }
 export function langSpeak(text: string, cur?: string) {
   if (!import.meta.client || !text || !('speechSynthesis' in window)) return
   const was = spk.key === text && (spk.st === 'play' || spk.st === 'load')

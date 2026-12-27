@@ -66,12 +66,12 @@ export async function scheduleReminder() {
   }, Math.min(+at - +now, 2 ** 31 - 1))
 }
 
-export async function registerPeriodic(on: boolean) {
+export async function registerPeriodic(on: boolean, tag = 'habit-reminder') {
   try {
     const reg: any = await navigator.serviceWorker?.ready
     if (!reg?.periodicSync) return false
-    if (on) await reg.periodicSync.register('habit-reminder', { minInterval: 60 * 60 * 1000 })
-    else await reg.periodicSync.unregister('habit-reminder')
+    if (on) await reg.periodicSync.register(tag, { minInterval: 60 * 60 * 1000 })
+    else await reg.periodicSync.unregister(tag)
     return true
   } catch { return false }
 }

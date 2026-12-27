@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { st, langName } from "~/utils/shellText"
-/** Home "Today" card: read-only glance at habits, the daily puzzle, languages due and open todos. Data from the local handlers only. */
+/** Home "Today" card: read-only glance at habits, the daily puzzle, and languages due. Data from the local handlers only. */
 interface Row { key: string, to: string, label: string, text: string, bar?: number }
 
 const rows = ref<Row[]>([])
@@ -35,16 +35,11 @@ async function langRows(): Promise<Row[]> {
   }
   return out
 }
-async function notesRow(): Promise<Row | null> {
-  const r: any = await $fetch('/api/notes')
-  const n = (r?.notes ?? []).filter((x: any) => x.kind === 'todo' && x.state === 'active').length
-  return n ? { key: 'notes', to: '/notes', label: st('notes'), text: n === 1 ? st('openTodo') : st('openTodos', { n }) } : null
-}
 
 let seq = 0
 async function load() {
   const my = ++seq
-  const [h, p, l, n] = await Promise.allSettled([habitsRow(), puzzleRow(), langRows(), notesRow()])
+  const [h, p, l] = await Promise.allSettled([habitsRow(), puzzleRow(), langRows()])
   if (my !== seq) return
   const val = <T,>(s: PromiseSettledResult<T>) => (s.status === 'fulfilled' ? s.value : null)
   const out: Row[] = []
@@ -53,7 +48,6 @@ async function load() {
   if (hv && hv !== 'none') out.push(hv)
   const pv = val(p); if (pv) out.push(pv)
   out.push(...(val(l) ?? []).slice(0, 3))
-  const nv = val(n); if (nv) out.push(nv)
   rows.value = out.slice(0, 4)
   loading.value = false
 }
@@ -63,8 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVis))
 </script>
 
 <template>
-  <section class="today">
-    <strong>{{ st('today') }}</strong>
+  <section class="today" :aria-label="st('today')">
     <div v-if="loading" class="rows" aria-hidden="true">
       <div v-for="i in 3" :key="i" class="sk" />
     </div>
@@ -81,14 +74,14 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVis))
 </template>
 
 <style scoped>
-.today { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.today { display: flex; flex-direction: column; gap: 8px; padding: 6px 16px; margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .rows { display: flex; flex-direction: column; gap: 2px; }
 .rows p { margin: 0; }
 .r { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 0; color: var(--text); text-decoration: none; border-top: 1px solid var(--line); }
 .r:first-child { border-top: 0; }
 .r:hover { text-decoration: none; }
-.l { color: var(--muted); font-size: 13px; min-width: 96px; }
-.v { flex: 1; }
+.l { flex: 1; min-width: 0; font-weight: 600; }
+.v { color: var(--muted); font-size: 13.5px; text-align: right; }
 .bar { flex-basis: 100%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .bar b { display: block; height: 100%; background: var(--accent); }
 .sk { height: 20px; margin: 6px 0; border-radius: 6px; background: var(--line); opacity: .6; }

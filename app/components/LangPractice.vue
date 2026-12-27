@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Exercise } from '../utils/lang'
 /** runs a list of exercises one after another; the result screen has a slot for what to do next */
-const props = defineProps<{ exercises: Exercise[], cta?: string, lang?: string }>()
+const props = defineProps<{ exercises: Exercise[], cta?: string, lang?: string, known?: boolean }>()
 const emit = defineEmits<{ finish: [{ right: number, total: number }], continue: [{ right: number, total: number }] }>()
 const at = ref(0)
 const right = ref(0)
@@ -18,7 +18,7 @@ function done(ok: boolean) {
   <div class="prac">
     <template v-if="!fin">
       <div class="prog faint small">{{ at + 1 }} / {{ exercises.length }}</div>
-      <LangExercise :key="at" :ex="exercises[at]!" :lang="lang" @done="done" />
+      <LangExercise :key="at" :ex="exercises[at]!" :lang="lang" :known="known" @done="done" />
     </template>
     <div v-else class="res">
       <b class="score" :class="right === exercises.length ? 'ok' : right ? 'warn' : 'bad'">{{ langT('lang.ex.score', { n: right, total: exercises.length }) }}</b>

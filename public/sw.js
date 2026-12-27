@@ -78,7 +78,30 @@ async function habitReminder() {
   await self.registration.showNotification('Habits', { body: text, tag: 'habit-reminder', icon: '/icons/icon-192.png', data: { url: '/habits' } })
 }
 
+// --- languages reminder: same mechanism; the page keeps kv `lang:today` = { day, xp, streak, keep, locale } up to date.
+// The text rule is the twin of langReminderText() in app/local/langRemind.ts: change both.
+async function langReminder() {
+  const db = await kvOpen()
+  const cfg = await kvReq(db, 'readonly', (s) => s.get('lang:remind'))
+  if (!cfg || !cfg.on || !/^\d{2}:\d{2}$/.test(cfg.time || '')) return
+  const now = new Date()
+  if (now.getHours() * 60 + now.getMinutes() < Number(cfg.time.slice(0, 2)) * 60 + Number(cfg.time.slice(3, 5))) return
+  const berlin = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d)
+  const day = berlin(now)
+  if ((await kvReq(db, 'readonly', (s) => s.get('lang:remind:last'))) === day) return
+  const rec = await kvReq(db, 'readonly', (s) => s.get('lang:today'))
+  if (rec && rec.day === day && rec.xp > 0) return
+  const streak = rec && day <= rec.keep ? rec.streak : 0
+  const de = !!rec && rec.locale === 'de'
+  const [title, body] = streak
+    ? [de ? `Rette deine Serie: ${streak} ${streak === 1 ? 'Tag' : 'Tage'}` : `Save your ${streak} day streak`, de ? 'Eine kurze Lektion reicht für heute.' : 'One short lesson is enough for today.']
+    : [de ? 'Zeit für deine Sprache' : 'Time for your language', de ? 'Eine Lektion, und eine neue Serie beginnt.' : 'One lesson and a new streak begins.']
+  await kvReq(db, 'readwrite', (s) => s.put(day, 'lang:remind:last'))
+  await self.registration.showNotification(title, { body, tag: 'lang-reminder', icon: '/icons/icon-192.png', data: { url: '/languages' } })
+}
+
 self.addEventListener('periodicsync', (e) => {
+  if (e.tag === 'lang-reminder') e.waitUntil(langReminder().catch(() => {}))
   if (e.tag === 'habit-reminder') e.waitUntil(habitReminder().catch(() => {}))
 })
 

@@ -219,3 +219,8 @@ pre .hl-k { color: #c792ea; } pre .hl-s { color: #c3e88d; } pre .hl-n { color: #
     transition-duration: .01ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* the big friendly button (Languages): a solid edge underneath that gives way when pressed */
+.btn.chunky { white-space: normal; line-height: 1.2; min-height: 50px; border-radius: 14px; font-size: 16px; font-weight: 700; border-bottom-width: 4px; }
+.btn.chunky.primary { border-color: transparent; border-bottom-color: color-mix(in srgb, var(--accent) 65%, #000); background-clip: border-box; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--accent) 65%, #000); border-bottom-width: 1px; padding-bottom: 4px; }
+.btn.chunky:active:not(:disabled) { transform: translateY(2px); }

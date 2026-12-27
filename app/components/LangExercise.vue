@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import type { Exercise } from '../utils/lang'
-/** one grammar exercise (choice, fill the gap, put in order) with instant feedback and the reason */
-const props = withDefaults(defineProps<{ ex: Exercise, lang?: string }>(), { lang: 'ja' })
+import { sfxAnswer } from '../utils/habitsFx'
+/** one grammar exercise (choice, fill the gap, put in order) with instant feedback and the reason; once the point is `known`, a plain translation
+ *  waits behind a tap until the answer is in */
+const props = withDefaults(defineProps<{ ex: Exercise, lang?: string, known?: boolean }>(), { lang: 'ja' })
 const emit = defineEmits<{ done: [boolean] }>()
 
 // Russian answers: stress marks (U+0301) don't count and ё = е
 const norm = (s: string) => s.normalize('NFKC').replace(/[\s。、．，.,!?！？「」։՝՞՜՛\u0301]/g, '').replace(/[’‘`]/g, "'").toLowerCase().replace(/ё/g, 'е')
+const parts = computed(() => splitHint(props.ex))
+const peek = ref(false)
 const answered = ref(false)
 const right = ref(false)
 const text = ref('')
 const picked = ref<number[]>([]) // order: indexes into the shuffled tokens
 const pool = ref<string[]>([])
 watch(() => props.ex, (ex) => {
-  answered.value = false; right.value = false; text.value = ''; picked.value = []
+  answered.value = false; peek.value = false; right.value = false; text.value = ''; picked.value = []
   const t = [...(ex.tokens ?? [])]
   for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j]!, t[i]!] }
   pool.value = t
@@ -30,7 +34,7 @@ const shown = computed(() => {
   const a = props.ex.a as unknown
   return Array.isArray(a) && props.ex.type === 'order' ? a.join(' ') : accepted.value[0] ?? ''
 })
-function settle(ok: boolean) { right.value = ok; answered.value = true }
+function settle(ok: boolean) { right.value = ok; answered.value = true; sfxAnswer(ok) }
 const choose = (o: string) => { if (!answered.value) settle(o === accepted.value[0]) }
 const check = () => {
   if (answered.value) return
@@ -44,9 +48,13 @@ const unpick = (n: number) => { if (!answered.value) picked.value.splice(n, 1) }
 
 <template>
   <div class="ex">
-    <div :lang="lang" class="q">{{ ex.q }}</div>
+    <div :lang="lang" class="q">{{ parts.q }}</div>
+    <template v-if="parts.hint">
+      <button v-if="known && parts.free && !answered && !peek" type="button" class="lnk small peek" @click="peek = true">{{ langT('lang.ex.translation') }}</button>
+      <div v-else class="muted hint">{{ parts.hint }}</div>
+    </template>
 
-    <div v-if="ex.type === 'choice'" class="opts">
+    <div v-if="ex.type === 'choice'" class="opts" :class="{ long: longOptions(ex.options) }">
       <button v-for="o in ex.options" :key="o" type="button" class="btn opt" :lang="lang"
         :class="{ good: answered && o === accepted[0] }" :disabled="answered && o !== accepted[0]" @click="choose(o)">{{ o }}</button>
     </div>
@@ -73,7 +81,7 @@ const unpick = (n: number) => { if (!answered.value) picked.value.splice(n, 1) }
     <div v-if="answered" class="fb" :class="right ? 'ok' : 'bad'" role="status">
       <b>{{ right ? langT('lang.ex.right') : langT('lang.ex.wrong') }}</b>
       <span v-if="!right" :lang="lang" class="ans">{{ shown }}</span>
-      <span v-if="ex.why" class="why">{{ ex.why }}</span>
+      <span v-if="ex.why" class="why">{{ ex.why.replace(/\*+/g, '') }}</span>
       <button type="button" class="btn sm next" @click="emit('done', right)">{{ langT('lang.ex.next') }}</button>
     </div>
   </div>
@@ -82,14 +90,15 @@ const unpick = (n: number) => { if (!answered.value) picked.value.splice(n, 1) }
 <style scoped>
 .ex { display: flex; flex-direction: column; gap: 12px; }
 .q { font-size: 20px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
-.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.opt { min-height: 44px; font-size: 17px; }
-.opt.good { border-color: var(--ok); color: var(--ok); }
+.hint { margin-top: -6px; font-size: 15px; } .peek { align-self: flex-start; min-height: 32px; margin-top: -6px; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .opts.long { grid-template-columns: minmax(0, 1fr); }
+.opt { min-height: 54px; padding: 8px 12px; font-size: 17px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; border-width: 2px; border-bottom-width: 4px; border-radius: 14px; background: var(--panel); }
+.opt.good { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
 .fill { display: flex; gap: 8px; }
 .fill input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 18px; }
 .line { min-height: 48px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border: 1px dashed var(--line-2); border-radius: var(--radius-sm); }
 .bank { display: flex; flex-wrap: wrap; gap: 6px; }
-.tok { font: inherit; font-size: 18px; min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; }
+.tok { max-width: 100%; overflow-wrap: anywhere; font: inherit; font-size: 18px; min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; }
 .tok.on { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
 .tok.used { opacity: .3; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
