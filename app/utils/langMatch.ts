@@ -40,11 +40,15 @@ export function foreignOk(lang: string, said: string, answers: string[]) {
   return lang === 'ja' && /^[a-z\s'’āīūēōâîûêô.-]+$/i.test(said) && all.some(a => !/[一-鿿]/.test(a) && romaFold(kanaRomaji(a)) === romaFold(said))
 }
 
+/** German answers: umlauts also typed as ae / oe / ue, articles, "zu" and "sich" don't count */
+const deFold = (s: string) => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([aou])e/g, '$1').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ')
+  .replace(/^\s*(?:(?:der|die|das|ein|eine|einen|zu|sich)\s+)+(?=\S)/, '').replace(/\s+/g, ' ').trim()
 const enFold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9' ]/g, ' ').replace(/^\s*(?:to|the|a|an)\s+/, '').replace(/\s+/g, ' ').trim()
 /** every meaning on its own: "close; near" → close, near */
-export const enSenses = (en: string[]) => [...new Set(en.flatMap(s => [s, ...s.replace(/\(.*?\)/g, '').split(/[;,/]/)]).map(enFold).filter(Boolean))]
-export function englishOk(said: string, en: string[]): 'ok' | 'typo' | '' {
-  const g = enFold(said), all = enSenses(en)
+export const enSenses = (en: string[], de = false) => [...new Set(en.flatMap(s => [s, ...s.replace(/\(.*?\)/g, '').split(/[;,/]/)]).map(de ? deFold : enFold).filter(Boolean))]
+/** is the typed meaning right? `de` = the course is shown in German */
+export function englishOk(said: string, en: string[], de = false): 'ok' | 'typo' | '' {
+  const g = (de ? deFold : enFold)(said), all = enSenses(en, de)
   if (!g) return ''
   if (all.includes(g)) return 'ok'
   return all.some(a => a.length >= 5 && editDistance(a, g) === 1) ? 'typo' : ''

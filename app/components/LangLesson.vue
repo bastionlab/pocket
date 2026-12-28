@@ -92,7 +92,7 @@ function quit() { if (end.value || !results.length) emit('close'); else leaving.
 
 // --- the exercises ---
 function choose(i: number) { if (verdict.value) return; picked.value = i; settle(i === ex.value.a) }
-function checkEn() { const r = englishOk(text.value, ex.value.en); if (text.value.trim()) settle(!!r, r === 'typo' ? langT('lang.less.typo', { s: answer.value }) : '') }
+function checkEn() { const r = englishOk(text.value, ex.value.en, usePrefs().locale === 'de'); if (text.value.trim()) settle(!!r, r === 'typo' ? langT('lang.less.typo', { s: answer.value }) : '') }
 // pairs: the same rows left and right in different orders
 const L = ref<number[]>([]), R = ref<number[]>([]), got = ref<number[]>([]), left = ref(-1), miss = ref([-1, -1])
 let slips = 0

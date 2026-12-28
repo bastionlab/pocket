@@ -7,6 +7,7 @@
 import { defineLocal, LocalError } from './registry'
 import { kv } from './store'
 import { langXp } from '../utils/lang'
+import { germanRow } from '../utils/langDe'
 import { usePrefs } from '../composables/usePrefs'
 
 type DeckKind = 'kana' | 'kanji' | 'alpha' | 'vocab' | 'grammar'
@@ -23,6 +24,8 @@ type Rev = { deck: string, k: string, ts: number, day: string, rating: number, w
 // --- data registry ---
 const FILES = import.meta.glob('./data/*.json') as Record<string, () => Promise<{ default: any }>>
 const fileNames = Object.keys(FILES).map(p => p.replace(/^\.\/data\//, '').replace(/\.json$/, ''))
+// German: data/de/<name>.json holds only the German texts and is laid over the English file (same ids, so the progress is shared)
+const DE_FILES = import.meta.glob('./data/de/*.json') as Record<string, () => Promise<{ default: any }>>
 const hasGrammar = (lang: string) => fileNames.some(f => f.startsWith(`${lang}-grammar`))
 const ja = (kind: DeckKind): DeckDef => ({ id: `ja-${kind}`, kind })
 const LANG_DEFS: LangDef[] = [
@@ -50,13 +53,26 @@ const deckOrThrow = (deck: unknown) => {
 export const lessonOf = (l: number) => Math.max(l, 1) // lesson 0 (greetings) counts as part of lesson 1
 
 const fileCache = new Map<string, Promise<any[]>>()
-const file = (name: string): Promise<any[]> => {
-  if (!fileCache.has(name)) { const f = FILES[`./data/${name}.json`]; fileCache.set(name, f ? f().then(m => m.default) : Promise.resolve([])) }
+const rawFile = (name: string): Promise<any> => {
+  if (!fileCache.has(name)) {
+    const f = FILES[`./data/${name}.json`] ?? DE_FILES[`./data/${name}.json`]
+    fileCache.set(name, f ? f().then(m => m.default).catch((e) => { fileCache.delete(name); throw e }) : Promise.resolve([])) // a failed download may be tried again
+  }
   return fileCache.get(name)!
+}
+const isDe = () => usePrefs().locale === 'de'
+/** a data file in the language of the app: meanings, translations and explanations in German when the app is */
+async function file(name: string): Promise<any[]> {
+  if (!isDe() || !DE_FILES[`./data/de/${name}.json`]) return rawFile(name)
+  const [rows, de, cats] = await Promise.all([rawFile(name), rawFile(`de/${name}`), rawFile('de/cats')])
+  return rows.map((x: any) => germanRow(x, de[x.k ?? x.id], cats))
 }
 const ITEMS = new Map<string, any[]>()
 const BY = new Map<string, Map<string, any>>()
+let itemsLocale = ''
 export async function loadItems(deck: string): Promise<any[]> {
+  const loc = usePrefs().locale
+  if (loc !== itemsLocale) { itemsLocale = loc; ITEMS.clear(); BY.clear() } // the app language was switched
   if (ITEMS.has(deck)) return ITEMS.get(deck)!
   const { lang, def } = defOf.get(deck)!
   const face = (x: any) => x.hy ?? x.ru ?? x.fr // the display field of a pack-course file
@@ -71,6 +87,7 @@ export async function loadItems(deck: string): Promise<any[]> {
       for (const p of await file(f)) if (p?.id && !seen.has(p.id)) { seen.add(p.id); out.push({ ...p, examples: (p.examples ?? []).map((e: any) => ({ ...e, t: e.t ?? e.ja })) }) }
     items = out.sort((a, b) => lessonOf(a.lesson) - lessonOf(b.lesson)) // stable: file order inside a lesson
   }
+  if (loc !== usePrefs().locale) return loadItems(deck) // switched while loading
   ITEMS.set(deck, items)
   BY.set(deck, new Map(items.map(x => [def.kind === 'kana' || def.kind === 'kanji' ? x.k : x.id, x])))
   return items
@@ -157,19 +174,22 @@ async function putLangLesson(lang: string, n: number) {
 // --- language packs: the data chunks of a language are fetched once ("Download"), the flag lives in kv as lang:pack:<id> = { at, bytes } ---
 /** approximate download size of a language's data files (the JSON in ./data, before compression) */
 export const PACK_INFO: Record<string, { bytes: number, size: string }> = {
-  ja: { bytes: 1_252_000, size: 'about 1.3 MB' },
-  ru: { bytes: 291_000, size: 'about 0.3 MB' },
-  hy: { bytes: 235_000, size: 'about 0.2 MB' },
-  fr: { bytes: 224_700, size: 'about 0.2 MB' },
+  ja: { bytes: 1_802_000, size: 'about 1.8 MB' },
+  ru: { bytes: 428_000, size: 'about 0.4 MB' },
+  hy: { bytes: 344_000, size: 'about 0.3 MB' },
+  fr: { bytes: 336_000, size: 'about 0.3 MB' },
 }
-const packFiles = (id: string) => fileNames.filter(f => f.startsWith(`${id}-`) || (id === 'ja' && f === 'kanji'))
+const packFiles = (id: string) => {
+  const base = fileNames.filter(f => f.startsWith(`${id}-`) || (id === 'ja' && f === 'kanji'))
+  return [...base, ...base.map(f => `de/${f}`).filter(f => DE_FILES[`./data/${f}.json`])] // both, so the app language can be switched offline
+}
 /** fetch every data chunk of a language one by one (the service worker keeps them for offline), then mark the pack as downloaded */
 export async function downloadPack(id: string, onProgress?: (n: number, total: number) => void) {
   const L = LANG_DEFS.find(l => l.id === id && !l.planned)
   if (!L) throw new LocalError(400, 'unknown language')
   const files = packFiles(id)
   onProgress?.(0, files.length)
-  for (let i = 0; i < files.length; i++) { await file(files[i]!); onProgress?.(i + 1, files.length) }
+  for (let i = 0; i < files.length; i++) { await rawFile(files[i]!); onProgress?.(i + 1, files.length) }
   await kv.set(`lang:pack:${id}`, { at: Math.floor(Date.now() / 1000), bytes: PACK_INFO[id]?.bytes ?? 0 })
   await kv.del(`lang:pack-removed:${id}`)
 }

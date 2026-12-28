@@ -34,7 +34,7 @@ export const langFlag = (id: string) => (LANG_FLAG[id] ? `/puzzles-flags/${LANG_
 
 /**
  * An exercise question without its trailing bracket: "J'ai ＿＿ frère. (I have a brother.)" → the sentence and, on its own line, the hint.
- * `free` = the hint is only a translation, so it can be left out for someone who knows the point: a whole English sentence under a question
+ * `free` = the hint is only a translation, so it can be left out for someone who knows the point: a whole English (or German) sentence under a question
  * with answers to pick from. Anything needed to answer stays: the word to put in, a gap to type, a missing subject (he / she?).
  */
 export function splitHint(ex: Pick<Exercise, 'q' | 'type'>): { q: string, hint: string, free: boolean } {
@@ -42,14 +42,14 @@ export function splitHint(ex: Pick<Exercise, 'q' | 'type'>): { q: string, hint: 
   const m = /^(.+?)\s*[(（]([^()（）]+)[)）]\s*[.。]?\s*$/s.exec(ex.q)
   if (!m) return { q: clean(ex.q), hint: '', free: false }
   const q = clean(m[1]!), hint = clean(m[2]!)
-  return { q, hint, free: ex.type !== 'fill' && !/^[＿_]/.test(q) && /^[A-Z][\x20-\x7e’]*$/.test(hint) && /\s/.test(hint) && !hint.includes(':') }
+  return { q, hint, free: ex.type !== 'fill' && !/^[＿_]/.test(q) && /^[A-ZÄÖÜ][\x20-\x7eÄÖÜäöüß’‘„“–]*$/.test(hint) && /\s/.test(hint) && !hint.includes(':') }
 }
 /** answers too long to stand two in a row (a kana or kanji is about two Latin letters wide) */
 export const longOptions = (o: string[] = []) => o.some(s => [...s].reduce((n, c) => n + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 2 : 1), 0) > 13)
 
 /** a deck's static data: fetched once per app load */
 export function useLangDeck<T = KanjiCard>(deck: string) {
-  const d = useState<T[] | null>(`lang:deck:${deck}`, () => null)
+  const d = useState<T[] | null>(`lang:deck:${usePrefs().locale}:${deck}`, () => null)
   if (!d.value && import.meta.client) $fetch<T[]>('/api/lang/deck', { query: { deck } }).then(x => (d.value = x)).catch(() => {})
   return d
 }
@@ -79,7 +79,7 @@ export const prefetchStrokes = (s: string) => { for (const c of new Set(s)) if (
 /** the card's main reading as kana to read out: first on-yomi, else first kun-yomi, without the . and - */
 export const kjMain = (c: Pick<KanjiCard, 'on' | 'kun'> & { k?: string, n?: number }) => (c.n && c.n >= 6 ? c.k! : (c.on[0] ?? c.kun[0] ?? '')).replace(/[.-]/g, '')
 
-// read-out audio: the browser's own speech synthesis (offline, no server); one clip at a time
+// read-out audio: a recorded clip where there is one (public/lang-audio/<lang>/), else the browser's own speech synthesis; one at a time
 type SpeakState = 'idle' | 'load' | 'play' | 'err'
 const spk = reactive({ key: '', st: 'idle' as SpeakState })
 /** can the language on screen be read out? (the page sets it from /api/lang; false hides the speaker buttons) */
@@ -90,14 +90,45 @@ const TAGS: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr
 const voiceLang = (t: string, cur?: string) => (/[\u0530-\u058F]/.test(t) ? 'hy-AM' : /[\u0400-\u04FF]/.test(t) ? 'ru-RU'
   : /[\u3040-\u30FF\u4E00-\u9FFF]/.test(t) ? 'ja-JP' : TAGS[cur ?? ''] ?? 'ja-JP')
 /** stop whatever is being read out (leaving the study screen) */
-export function langHush() { if (import.meta.client && 'speechSynthesis' in window) speechSynthesis.cancel(); spk.key = ''; spk.st = 'idle' }
+export function langHush() { if (!import.meta.client) return; if ('speechSynthesis' in window) speechSynthesis.cancel(); stopClip(); run++; spk.key = ''; spk.st = 'idle' }
 export function langSpeak(text: string, cur?: string) {
-  if (!import.meta.client || !text || !('speechSynthesis' in window)) return
+  if (!import.meta.client || !text) return
   const was = spk.key === text && (spk.st === 'play' || spk.st === 'load')
-  speechSynthesis.cancel()
-  spk.key = ''; spk.st = 'idle'
+  langHush()
   if (was) return
-  const lang = voiceLang(text, cur)
+  const lang = voiceLang(text, cur), me = run
+  if (!CLIPS.includes(lang.slice(0, 2))) { synth(text, lang); return }
+  spk.key = text; spk.st = 'load'
+  playClip(text, lang.slice(0, 2), () => me === run).catch(() => { if (me === run) synth(text, lang) })
+}
+
+/** languages with recorded clips: a good voice that sounds the same on every phone */
+export const CLIPS = ['fr']
+let run = 0 // counts up with every start / stop, so a clip that arrives late stays silent
+let player: HTMLAudioElement | null = null, clipUrl = ''
+function stopClip() { if (player) { player.onended = player.onerror = null; player.pause() } if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = '' } }
+/** the clip's file name: the text without stress marks and the (m) / (f) tag, hashed */
+export async function clipName(text: string) {
+  const s = text.normalize('NFC').replace(/\u0301/g, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/’/g, "'").trim()
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('')
+}
+/** fetched as a whole (not streamed) so the service worker can keep it: a word heard once also plays offline */
+async function playClip(text: string, lang: string, current: () => boolean) {
+  const r = await fetch(`/lang-audio/${lang}/${await clipName(text)}.mp3`)
+  if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio')) throw new Error('no clip')
+  const blob = await r.blob()
+  if (!current()) return
+  player ??= new Audio()
+  clipUrl = URL.createObjectURL(blob)
+  const end = () => { if (current()) { spk.key = ''; spk.st = 'idle' } }
+  player.onended = end; player.onerror = end
+  player.src = clipUrl
+  await player.play()
+  if (current()) spk.st = 'play'
+}
+function synth(text: string, lang: string) {
+  spk.key = ''; spk.st = 'idle'
+  if (!('speechSynthesis' in window)) return
   const u = new SpeechSynthesisUtterance(text.normalize('NFC').replace(/\u0301/g, ''))
   u.lang = lang
   const vs = speechSynthesis.getVoices(), norm = (x: SpeechSynthesisVoice) => x.lang.replace('_', '-').toLowerCase()
