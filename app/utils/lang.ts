@@ -29,7 +29,7 @@ export type GrammarPoint = { id: string, lesson: number, title: string, summary:
 /** XP for one answer: right 10, missed 5 (practice still counts); app/local/languages.ts sums the day with it */
 export const langXp = (rating: number) => (rating > 1 ? 10 : 5)
 /** a language's flag (the puzzles' flag files) */
-export const LANG_FLAG: Record<string, string> = { ja: 'jp', hy: 'am', ru: 'ru', fr: 'fr' }
+export const LANG_FLAG: Record<string, string> = { ja: 'jp', hy: 'am', ru: 'ru', fr: 'fr', es: 'es' }
 export const langFlag = (id: string) => (LANG_FLAG[id] ? `/puzzles-flags/${LANG_FLAG[id]}.svg` : '')
 
 /**
@@ -85,7 +85,7 @@ const spk = reactive({ key: '', st: 'idle' as SpeakState })
 /** can the language on screen be read out? (the page sets it from /api/lang; false hides the speaker buttons) */
 export const useLangSpeech = () => useState<boolean>('lang:speech', () => true)
 export const langSpeakState = (text: string): SpeakState => (spk.key === text ? spk.st : 'idle')
-const TAGS: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr: 'fr-FR' }
+const TAGS: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr: 'fr-FR', es: 'es-ES' }
 /** the voice language of a text: by its script, else (Latin letters) the language being learned */
 const voiceLang = (t: string, cur?: string) => (/[\u0530-\u058F]/.test(t) ? 'hy-AM' : /[\u0400-\u04FF]/.test(t) ? 'ru-RU'
   : /[\u3040-\u30FF\u4E00-\u9FFF]/.test(t) ? 'ja-JP' : TAGS[cur ?? ''] ?? 'ja-JP')
@@ -103,7 +103,7 @@ export function langSpeak(text: string, cur?: string) {
 }
 
 /** languages with recorded clips: a good voice that sounds the same on every phone */
-export const CLIPS = ['fr', 'hy']
+export const CLIPS = ['fr', 'es', 'hy']
 let run = 0 // counts up with every start / stop, so a clip that arrives late stays silent
 let player: HTMLAudioElement | null = null, clipUrl = ''
 function stopClip() { if (player) { player.onended = player.onerror = null; player.pause() } if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = '' } }

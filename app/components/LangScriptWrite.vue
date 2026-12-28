@@ -72,6 +72,7 @@ defineExpose({ typed, check, canCheck, toggleHint, showHint, hinted, reveal })
       <div v-if="showHint && !locked" class="hintline muted">{{ t('lang.hy.translit') }}: {{ c.tr }}</div>
       <p v-if="c.lang === 'ru' && !locked" class="hintline faint">{{ t('lang.ru.looseNote') }}</p>
       <p v-if="c.lang === 'fr' && !locked" class="hintline faint">{{ t('lang.fr.looseNote') }}</p>
+      <p v-if="c.lang === 'es' && !locked" class="hintline faint">{{ t('lang.es.looseNote') }}</p>
       <div v-if="!locked && rows.length" class="kb">
         <div v-for="(row, i) in rows" :key="i" class="kbrow">
           <button v-for="k in row" :key="k" type="button" :lang="c.lang" class="key" @mousedown.prevent @click="type(k)">{{ k }}</button>

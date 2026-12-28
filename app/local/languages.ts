@@ -40,6 +40,10 @@ const LANG_DEFS: LangDef[] = [
   { id: 'fr', name: 'French', native: 'Français', tts: 'fr', course: 'pack', decks: [
     { id: 'fr-vocab', kind: 'vocab', plain: true }, ...(hasGrammar('fr') ? [{ id: 'fr-grammar', kind: 'grammar' as const }] : []),
   ] },
+  // Spanish: like French; es-vocab nouns carry their article in `es`
+  { id: 'es', name: 'Spanish', native: 'Español', tts: 'es', course: 'pack', decks: [
+    { id: 'es-vocab', kind: 'vocab', plain: true }, ...(hasGrammar('es') ? [{ id: 'es-grammar', kind: 'grammar' as const }] : []),
+  ] },
 ]
 const isPlain = (def: DeckDef) => def.kind === 'kana' || def.kind === 'kanji' || def.kind === 'alpha' || !!def.plain
 const defOf = new Map<string, { lang: LangDef, def: DeckDef }>()
@@ -75,7 +79,7 @@ export async function loadItems(deck: string): Promise<any[]> {
   if (loc !== itemsLocale) { itemsLocale = loc; ITEMS.clear(); BY.clear() } // the app language was switched
   if (ITEMS.has(deck)) return ITEMS.get(deck)!
   const { lang, def } = defOf.get(deck)!
-  const face = (x: any) => x.hy ?? x.ru ?? x.fr // the display field of a pack-course file
+  const face = (x: any) => x.hy ?? x.ru ?? x.fr ?? x.es // the display field of a pack-course file
   let items: any[] = []
   if (def.kind === 'kana') items = lang.id === 'ja' ? (await file('kanji')).filter((x: Kanji) => x.n >= 6) : []
   else if (def.kind === 'kanji') items = lang.id === 'ja' ? (await file('kanji')).filter((x: Kanji) => x.n <= 5) : []
@@ -127,7 +131,7 @@ const DEFAULTS: Record<DeckKind, DeckSettings> = {
   vocab: { newPerDay: 15, furigana: 'after', production: true },
   grammar: { newPerDay: 2 },
 }
-const DECK_DEFAULTS: Record<string, Partial<DeckSettings>> = { 'hy-vocab': { newPerDay: 10 }, 'ru-vocab': { newPerDay: 10 }, 'fr-vocab': { newPerDay: 10 } }
+const DECK_DEFAULTS: Record<string, Partial<DeckSettings>> = { 'hy-vocab': { newPerDay: 10 }, 'ru-vocab': { newPerDay: 10 }, 'fr-vocab': { newPerDay: 10 }, 'es-vocab': { newPerDay: 10 } }
 
 async function getSettings(deck: string): Promise<DeckSettings> {
   const kind = deckOrThrow(deck).def.kind
@@ -168,6 +172,7 @@ export const PACK_INFO: Record<string, { bytes: number, size: string }> = {
   ru: { bytes: 428_000, size: 'about 0.4 MB' },
   hy: { bytes: 344_000, size: 'about 0.3 MB' },
   fr: { bytes: 336_000, size: 'about 0.3 MB' },
+  es: { bytes: 358_000, size: 'about 0.4 MB' },
 }
 const packFiles = (id: string) => {
   const base = fileNames.filter(f => f.startsWith(`${id}-`) || (id === 'ja' && f === 'kanji'))

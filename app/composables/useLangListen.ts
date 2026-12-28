@@ -2,7 +2,7 @@
  * The speaking exercises: the browser's own speech recognition (Chrome and Samsung Internet on Android, Safari). `blocked` = it cannot be used
  * here (no API, no permission, no such language, offline); the exercise then turns into "say it, compare, judge yourself".
  */
-const TAG: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr: 'fr-FR' }
+const TAG: Record<string, string> = { ja: 'ja-JP', hy: 'hy-AM', ru: 'ru-RU', fr: 'fr-FR', es: 'es-ES' }
 const blocked = ref<Record<string, boolean>>({})
 export function useLangListen(lang: string) {
   const R = () => (import.meta.client ? (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition : null)

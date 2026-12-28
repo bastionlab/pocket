@@ -12,7 +12,7 @@ for (const [k, r] of [['しゃしん', 'shashin'], ['がっこう', 'gakkou'], [
 const f = (l, s, a, w) => is(m.foreignOk(l, s, a), w, `${l} ${s} / ${a}`)
 f('ja', 'gakko', ['学校', 'がっこう'], true); f('ja', 'がっこう', ['学校', 'がっこう'], true); f('ja', '学校', ['学校', 'がっこう'], true); f('ja', 'gako', ['学校', 'がっこう'], false)
 f('ja', 'oyasumi', ['おやすみ（なさい）。'], true); f('ja', 'oyasuminasai', ['おやすみ（なさい）。'], true); f('ja', 'sinbun', ['しんぶん'], true); f('ja', 'shimbun', ['しんぶん'], true); f('ja', '', ['しんぶん'], false)
-f('ru', 'молоко', ['молоко́'], true); f('ru', 'молако', ['молоко́'], false); f('fr', 'ecole', ["l'école (f)"], true); f('fr', 'père', ['la mère'], false); f('hy', 'Բարև', ['բարև'], true); f('hy', 'բարի', ['բարև'], false)
+f('ru', 'молоко', ['молоко́'], true); f('ru', 'молако', ['молоко́'], false); f('fr', 'ecole', ["l'école (f)"], true); f('fr', 'père', ['la mère'], false); f('es', 'arbol', ['el árbol'], true); f('es', 'nino', ['el niño'], true); f('es', 'como estas', ['¿Cómo estás?'], true); f('es', 'Hola', ['¡Hola!'], true); f('es', 'unas casas', ['las casas'], true); f('es', 'el', ['él'], true); f('es', 'elefante', ['el fante'], false); f('es', 'madre', ['el padre'], false); f('hy', 'Բարև', ['բարև'], true); f('hy', 'բարի', ['բարև'], false)
 const e = (s, a, w) => is(m.englishOk(s, a), w, `en ${s} / ${a}`)
 e('near', ['close; near'], 'ok'); e('eat', ['to eat'], 'ok'); e('the school', ['school'], 'ok'); e('shcool', ['school'], ''); e('scool', ['school'], 'typo'); e('cat', ['car'], ''); e('husband', ["(your/someone's) husband"], 'ok'); e('to', ['to eat'], '')
 const g = (s, a, w) => is(m.englishOk(s, a, true), w, `de ${s} / ${a}`)
@@ -38,5 +38,5 @@ for (const f of files) {
   }
 }
 const s = (l, h, a, w) => is(m.spokenOk(l, h, a), w, `say ${l} ${h} / ${a}`)
-s('ru', ['Молоко'], ['молоко́'], true); s('ja', ['がっこう', '学校'], ['学校', 'がっこう'], true); s('fr', ['le chat'], ['le chat'], true); s('fr', ['le chien'], ['le chat'], false); s('hy', ['ջուր'], ['ջուր'], true)
+s('ru', ['Молоко'], ['молоко́'], true); s('ja', ['がっこう', '学校'], ['学校', 'がっこう'], true); s('fr', ['le chat'], ['le chat'], true); s('fr', ['le chien'], ['le chat'], false); s('es', ['el gato'], ['el gato'], true); s('es', ['¿Qué?'], ['que'], true); s('es', ['el perro'], ['el gato'], false); s('hy', ['ջուր'], ['ջուր'], true)
 console.log(bad ? `${bad} failed` : 'all right'); process.exit(bad ? 1 : 0)

@@ -14,7 +14,7 @@ const en = {
   today: 'Today', dailyPuzzle: 'Daily puzzle', solved: 'Solved', notSolved: 'Not solved yet', allDone: 'All done', nOfDone: '{done} of {n} done',
   cardDue: '1 card due', cardsDue: '{n} cards due', nothingDue: 'Nothing due',
   addFirstHabit: 'Add your first habit', nothingYet: 'Nothing to show yet.',
-  lang_ja: 'Japanese', lang_hy: 'Armenian', lang_ru: 'Russian', lang_fr: 'French',
+  lang_ja: 'Japanese', lang_hy: 'Armenian', lang_ru: 'Russian', lang_fr: 'French', lang_es: 'Spanish',
 }
 const de: Partial<typeof en> = {
   home: 'Start', habits: 'Gewohnheiten', puzzles: 'Rätsel', languages: 'Sprachen', notes: 'Notizen', backup: 'Backup', settings: 'Einstellungen',
@@ -28,7 +28,7 @@ const de: Partial<typeof en> = {
   today: 'Heute', dailyPuzzle: 'Tagesrätsel', solved: 'Gelöst', notSolved: 'Noch nicht gelöst', allDone: 'Alles erledigt', nOfDone: '{done} von {n} erledigt',
   cardDue: '1 Karte fällig', cardsDue: '{n} Karten fällig', nothingDue: 'Nichts fällig',
   addFirstHabit: 'Leg deine erste Gewohnheit an', nothingYet: 'Noch nichts zu zeigen.',
-  lang_ja: 'Japanisch', lang_hy: 'Armenisch', lang_ru: 'Russisch', lang_fr: 'Französisch',
+  lang_ja: 'Japanisch', lang_hy: 'Armenisch', lang_ru: 'Russisch', lang_fr: 'Französisch', lang_es: 'Spanisch',
 }
 export type ShellKey = keyof typeof en
 

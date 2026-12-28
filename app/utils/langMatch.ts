@@ -1,7 +1,7 @@
 // Is an answer right? Typed or spoken, in the language being learned or in English. Pure functions (tested in scripts/test-lang.mjs).
 import { frFold, scriptNorm } from './langScript'
 
-const PUNCT = /[\s.,!?;:·。、！？「」『』՝՞՜՛։"“”«»()（）\-–—]/g
+const PUNCT = /[\s.,!?;:·。、！？「」『』՝՞՜՛։"“”«»()（）¿¡…\-–—]/g
 /** one-letter slips, for "right, small typo" */
 export function editDistance(a: string, b: string) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)

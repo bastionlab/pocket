@@ -70,7 +70,8 @@ const BLANK = '＿＿'
 /** the word cut out of its example sentence, when it stands there as it is */
 function fillWord(w: Word, all: Word[], lang: string, bare: boolean): LessonEx | null {
   if (!w.ex || lang === 'ja') return null
-  const noArt = (x: Word) => (lang === 'fr' ? x.f.replace(/\s*\(.*?\)$/, '').replace(/^(?:l'|(?:le|la|les|un|une|des)\s+)/i, '') : x.f)
+  const noArt = (x: Word) => (lang === 'fr' ? x.f.replace(/\s*\(.*?\)$/, '').replace(/^(?:l'|(?:le|la|les|un|une|des)\s+)/i, '')
+    : lang === 'es' ? x.f.replace(/\s*\(.*?\)$/, '').replace(/^(?:el|la|los|las|un|una|unos|unas)\s+/i, '') : x.f)
   const word = plain(noArt(w)), sent = plain(w.ex[0])
   if (word.length < 2) return null
   const m = new RegExp(`(?<![\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').exec(sent)
@@ -90,7 +91,7 @@ async function grammarFills(lang: string, lesson: number, n: number): Promise<Le
     {
       const { q, hint, free } = splitHint(e)
       // sentences from lessons already passed come without their translation (one tap away)
-      out.push({ type: 'choice', ask: 'fill', ids: [], q, foreign: true, hint, bare: free && lessonOf(p.lesson) < lesson, why: e.why, opts: e.options, a: e.a, optsForeign: true, say: /[a-z]{3}.*:/i.test(q) && lang !== 'fr' ? undefined : q.replace(BLANK, e.options[e.a]) })
+      out.push({ type: 'choice', ask: 'fill', ids: [], q, foreign: true, hint, bare: free && lessonOf(p.lesson) < lesson, why: e.why, opts: e.options, a: e.a, optsForeign: true, say: /[a-z]{3}.*:/i.test(q) && lang !== 'fr' && lang !== 'es' ? undefined : q.replace(BLANK, e.options[e.a]) })
     }
   }
   return shuffle(out).slice(0, n)
