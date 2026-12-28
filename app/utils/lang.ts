@@ -103,7 +103,7 @@ export function langSpeak(text: string, cur?: string) {
 }
 
 /** languages with recorded clips: a good voice that sounds the same on every phone */
-export const CLIPS = ['fr']
+export const CLIPS = ['fr', 'hy']
 let run = 0 // counts up with every start / stop, so a clip that arrives late stays silent
 let player: HTMLAudioElement | null = null, clipUrl = ''
 function stopClip() { if (player) { player.onended = player.onerror = null; player.pause() } if (clipUrl) { URL.revokeObjectURL(clipUrl); clipUrl = '' } }

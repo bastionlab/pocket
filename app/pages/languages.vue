@@ -260,6 +260,7 @@ const limitsFor = (cur: number) => [...new Set([...LIMITS, cur])].sort((a, b) =>
           </div>
         </Panel>
         <p v-if="lang === 'ja'" class="faint small credit">{{ langT('lang.credits') }}</p>
+        <p v-if="lang === 'hy'" class="faint small credit">{{ langT('lang.creditsHy') }}</p>
       </template>
     </template>
 

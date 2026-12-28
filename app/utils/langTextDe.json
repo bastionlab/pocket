@@ -130,6 +130,7 @@
   "furiAfter": "Nach der Antwort",
   "furiAlways": "Immer",
   "credits": "Vokabeln: Genki Study Resources von Seth Clydesdale (MIT). Kanji: KANJIDIC2 + JMdict (EDRDG), Strichfolge: KanjiVG.",
+  "creditsHy": "Armenische Stimme: aufgenommen mit Pocket TTS Armenian von mnjoyan (huggingface.co/mnjoyan/pocket-tts-armenian), CC BY 4.0. Aufnahmen gekürzt und in der Lautstärke angepasst.",
   "grammar": {
     "all": "Alle Lektionen",
     "practice": "Üben",

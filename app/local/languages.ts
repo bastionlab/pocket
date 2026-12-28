@@ -97,16 +97,6 @@ async function loadLang(lang: string) { await Promise.all((LANG_DEFS.find(l => l
 const maxLesson = (lang: string) => Math.max(1, ...(LANG_DEFS.find(l => l.id === lang)?.decks ?? []).flatMap(d => (d.kind === 'vocab' || d.kind === 'grammar' ? (ITEMS.get(d.id) ?? []).map(x => lessonOf(x.l ?? x.lesson)) : [])))
 const publicLangs = () => LANG_DEFS.map(l => ({ id: l.id, name: l.name, native: l.native, planned: !!l.planned, course: l.course ?? 'genki', decks: l.decks, maxLesson: l.planned ? 0 : maxLesson(l.id) }))
 
-/** can this language be read out here? Armenian needs a hy voice in the browser; the others just try */
-async function speechOk(code: string) {
-  if (code !== 'hy') return true
-  if (typeof speechSynthesis === 'undefined') return false
-  let v = speechSynthesis.getVoices()
-  if (!v.length) await new Promise<void>((r) => { speechSynthesis.addEventListener('voiceschanged', () => r(), { once: true }); setTimeout(r, 800) })
-  v = speechSynthesis.getVoices()
-  return v.some(x => x.lang.toLowerCase().startsWith('hy'))
-}
-
 // --- storage ---
 const LEARN = [60, 600] // seconds
 const RELEARN = [600]
@@ -551,7 +541,7 @@ async function langOverview(langId: string) {
   const monthOk = month.filter(r => r.rating > 1).length
   const today = byDay.get(day)
   const speech: Record<string, boolean> = {}
-  for (const l of LANG_DEFS) speech[l.id] = await speechOk(l.id)
+  for (const l of LANG_DEFS) speech[l.id] = true // recorded clips (CLIPS in utils/lang.ts) or the browser's voice
   return {
     languages: publicLangs().map(l => ({ ...l, speech: speech[l.id] })), enabled: await getLanguages(), due: await dueByLang(t),
     lang: L.id, day, lesson: lessonInfo, settings: { lesson, decks: settings },
