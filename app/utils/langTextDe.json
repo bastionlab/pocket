@@ -141,7 +141,10 @@
     "learned": "Gelernt",
     "markLearned": "Als gelernt markieren",
     "reachLesson": "Erreiche zuerst Lektion {n}",
-    "empty": "Noch keine Grammatikpunkte."
+    "empty": "Noch keine Grammatikpunkte.",
+    "examples": "Beispiele",
+    "nextUp": "Als Nächstes",
+    "progress": "{n} von {total} gelernt"
   },
   "ex": {
     "check": "Prüfen",

@@ -77,9 +77,6 @@ const R = 40, C = 2 * Math.PI * R
 .box { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 10px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; font-size: 12.500px; color: var(--muted); }
 .box > svg { width: 32px; height: 32px; margin-bottom: 2px; } .box b { color: var(--text); font-size: 15px; line-height: 26px; } .fire b { font-size: 26px; }
 .fire svg { color: var(--warn); } .ice svg { color: var(--accent); } .box.off svg { color: var(--faint); }
-.gbar { display: block; height: 12px; border-radius: 12px; background: var(--track); overflow: hidden; }
-.gbar i { display: block; height: 100%; border-radius: 12px; background: var(--warn); transition: width var(--dur-slow) var(--ease-out); }
-.gbar.thin { height: 8px; }
 .week { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px 0; padding: 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--faint); }
 .week i { display: grid; place-items: center; width: 30px; height: 30px; margin: 4px auto 0; border-radius: 50%; background: var(--track); }
 .week path { fill: none; stroke: var(--bg); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -95,7 +92,6 @@ const R = 40, C = 2 * Math.PI * R
 .ic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
 .mid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
 .mid b { grid-column: 1 / -1; font-size: 16px; } .mid small { color: var(--muted); }
-.mid .gbar i { background: var(--c); }
 .cnt { min-width: 34px; padding: 5px 9px; text-align: center; font-weight: 750; border-radius: 12px; color: var(--bg); background: var(--c); }
 .sug { color: var(--c); font-size: 12.500px; font-weight: 600; } .okc { color: var(--ok); }
 .path { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 22px; }
